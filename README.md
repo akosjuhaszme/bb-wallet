@@ -60,13 +60,14 @@ ctest --test-dir build --output-on-failure
 
 ### BB10 app
 
-See [app/README.md](app/README.md). You need the BlackBerry 10 Native SDK 10.3.x (Momentics IDE or command line tools) and a device in development mode.
+See [docs/DEV_SETUP.md](docs/DEV_SETUP.md) and [app/README.md](app/README.md). You need the BlackBerry 10 Native SDK (API level 10.3.1.995) (Momentics IDE or command line tools) and a device in development mode.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap and milestones](docs/ROADMAP.md)
 - [Testing strategy](docs/TESTING.md)
+- [Developer setup (BB10 SDK)](docs/DEV_SETUP.md)
 - [Architecture decision records](docs/adr/)
 - [Contributing](CONTRIBUTING.md)
 

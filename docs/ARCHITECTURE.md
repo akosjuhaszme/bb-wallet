@@ -48,7 +48,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Language level:** C++11 as supported by GCC 4.8. No `std::make_unique`, no `<regex>` (broken in GCC 4.8), no `std::optional`, no exceptions crossing module boundaries (return a status/result instead).
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
-- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `addTransaction`, `transactions`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
+- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation. Points transactions are added in M2.
 - **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
 
 ## App module (BB10)
@@ -91,7 +91,7 @@ CREATE TABLE transactions (            -- M2
 
 ## Assumptions (to be confirmed)
 
-1. Development happens with the official BB10 Native SDK 10.3.x on Akos's Windows PC (Momentics), and `.bar` files are sideloaded to the rooted Passport in development mode. BerryCore / on-device builds are not used.
+1. Development happens with Momentics 2.1.2 + API level 10.3.1.995 (the newest still available, see docs/DEV_SETUP.md) on a Windows PC, and `.bar` files are sideloaded to the rooted Passport in development mode. BerryCore / on-device builds are not used.
 2. Signing: debug tokens for development. Public releases need a signing setup that still works after BlackBerry shut down its signing servers – to be investigated in M4 (tracked as an issue).
 3. Cascades `BarcodeDetector` works on 10.3.3 for EAN/UPC/Code128/QR. To be verified on the device in M2.
 4. QR encoding uses the vendored Nayuki *QR Code generator* library (MIT), which compiles as C++11.
