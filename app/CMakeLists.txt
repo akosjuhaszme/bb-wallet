@@ -20,11 +20,15 @@ include(BB10Qt4)
 set(WALLET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 file(GLOB WALLET_CORE_SOURCES CONFIGURE_DEPENDS "${WALLET_ROOT}/core/src/*.cpp")
 
-qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/BarcodeImage.h)
+qt4_wrap_cpp(MOC_SOURCES src/applicationui.h src/CardController.h src/BarcodeImage.h)
 
 add_executable(wallet10
     src/main.cpp
     src/applicationui.cpp
+    src/CardController.cpp
+    src/SqlCardRepository.cpp
+    src/SqlCardRepository.h
+    src/SqlCardRepositoryMapping.h
     src/BarcodeImage.cpp
     ${WALLET_CORE_SOURCES}
     "${WALLET_ROOT}/third_party/qrcodegen/qrcodegen.c"
@@ -39,6 +43,7 @@ target_include_directories(wallet10 PRIVATE
 
 target_link_libraries(wallet10 PRIVATE
     bbcascades
+    bbsystem
     bb
     QtDeclarative
     QtScript

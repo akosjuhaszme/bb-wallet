@@ -12,11 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+// Modified for Wallet10 (MIT for the changes).
 #ifndef APPLICATIONUI_H
 #define APPLICATIONUI_H
 
 #include <QObject>
+
+#include "QtClock.h"
+
+namespace wallet { class CardRepository; }
+class CardController;
 
 class ApplicationUI : public QObject
 {
@@ -24,6 +29,12 @@ class ApplicationUI : public QObject
 
 public:
     explicit ApplicationUI(QObject *parent = 0);
+    virtual ~ApplicationUI();
+
+private:
+    QtClock m_clock;
+    wallet::CardRepository *m_repository;
+    CardController *m_cards;
 };
 
 #endif

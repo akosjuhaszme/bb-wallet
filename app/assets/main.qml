@@ -12,20 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+// Modified for Wallet10 (MIT for the changes).
 import bb.cascades 1.4
+import bb.system 1.2
 
 NavigationPane {
-    id: navigationPane
+    id: nav
 
-    attachedObjects: [
-        ComponentDefinition {
-            id: barcodePage
-            source: "BarcodePage.qml"
-        }
-    ]
+    onPopTransitionEnded: {
+        page.destroy();
+    }
 
     Page {
+        id: listPage
         titleBar: TitleBar {
             title: qsTr("Cards")
         }
@@ -33,28 +32,143 @@ NavigationPane {
         Container {
             layout: DockLayout {}
 
+            ListView {
+                id: cardList
+                horizontalAlignment: HorizontalAlignment.Fill
+                verticalAlignment: VerticalAlignment.Fill
+                dataModel: ArrayDataModel {
+                    id: cardModel
+                }
+
+                listItemComponents: [
+                    ListItemComponent {
+                        type: ""
+                        Container {
+                            id: itemRoot
+                            layout: StackLayout {
+                                orientation: LayoutOrientation.LeftToRight
+                            }
+                            Container {
+                                minWidth: ui.du(1.5)
+                                maxWidth: ui.du(1.5)
+                                verticalAlignment: VerticalAlignment.Fill
+                                background: Color.create(ListItemData.colorHex)
+                            }
+                            StandardListItem {
+                                title: ListItemData.name
+                                description: ListItemData.issuer != "" ? ListItemData.issuer : ListItemData.number
+                                layoutProperties: StackLayoutProperties {
+                                    spaceQuota: 1
+                                }
+                            }
+                            contextActions: [
+                                ActionSet {
+                                    title: ListItemData.name
+                                    ActionItem {
+                                        title: qsTr("Edit")
+                                        imageSource: "asset:///images/ic_edit.png"
+                                        onTriggered: {
+                                            itemRoot.ListItem.view.editCard(ListItemData.id);
+                                        }
+                                    }
+                                    DeleteActionItem {
+                                        title: qsTr("Delete")
+                                        onTriggered: {
+                                            itemRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name);
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+
+                onTriggered: {
+                    var data = dataModel.data(indexPath);
+                    if (data) {
+                        _cards.markUsed(data.id);
+                        var page = cardPageDefinition.createObject();
+                        page.cardId = data.id;
+                        nav.push(page);
+                    }
+                }
+
+                function editCard(id) {
+                    nav.openEditor(id);
+                }
+
+                function confirmDelete(id, name) {
+                    deleteDialog.cardId = id;
+                    deleteDialog.body = qsTr("Delete \"%1\"? This cannot be undone.").arg(name);
+                    deleteDialog.show();
+                }
+            }
+
             Label {
-                text: qsTr("No cards yet")
+                id: emptyLabel
+                text: qsTr("No cards yet. Tap \"Add card\" to add your first one.")
+                multiline: true
+                textStyle.textAlign: TextAlign.Center
                 horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
+                visible: false
             }
         }
 
         actions: [
             ActionItem {
                 title: qsTr("Add card")
-                ActionBar.placement: ActionBarPlacement.OnBar
-            },
-            ActionItem {
-                title: qsTr("Show sample barcode")
-                ActionBar.placement: ActionBarPlacement.OnBar
+                imageSource: "asset:///images/ic_add.png"
+                ActionBar.placement: ActionBarPlacement.Signature
                 onTriggered: {
-                    var page = barcodePage.createObject()
-                    page.format = "ean13"
-                    page.number = "5901234123457"
-                    navigationPane.push(page)
+                    nav.openEditor(0);
                 }
             }
         ]
+
+        attachedObjects: [
+            ComponentDefinition {
+                id: editPageDefinition
+                source: "asset:///EditCardPage.qml"
+            },
+            ComponentDefinition {
+                id: cardPageDefinition
+                source: "asset:///CardPage.qml"
+            },
+            SystemDialog {
+                id: deleteDialog
+                property variant cardId: 0
+                title: qsTr("Delete card")
+                confirmButton.label: qsTr("Delete")
+                onFinished: {
+                    if (value == SystemUiResult.ConfirmButtonSelection) {
+                        _cards.remove(cardId);
+                    }
+                }
+            }
+        ]
+    }
+
+    function openEditor(id) {
+        var page = editPageDefinition.createObject();
+        page.load(id);
+        page.done.connect(nav.popEditor);
+        nav.push(page);
+    }
+
+    function popEditor() {
+        nav.pop();
+    }
+
+    function reload() {
+        cardModel.clear();
+        var all = _cards.cards();
+        cardModel.append(all);
+        emptyLabel.visible = all.length == 0;
+    }
+
+    onCreationCompleted: {
+        _cards.cardsChanged.connect(nav.reload);
+        reload();
     }
 }

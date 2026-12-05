@@ -47,6 +47,12 @@ void setBlack(unsigned char *pixels, int width, int x, int y)
     pixels[offset + 3] = 255;
 }
 
+std::string toUtf8(const QString &text)
+{
+    const QByteArray utf8 = text.toUtf8();
+    return std::string(utf8.constData(), static_cast<size_t>(utf8.size()));
+}
+
 } // namespace
 
 BarcodeImage::BarcodeImage(QObject *parent) :
@@ -66,8 +72,8 @@ QVariant BarcodeImage::image(const QString &formatName, const QString &number,
         maxHeight = 2048;
 
     const wallet::BarcodeFormat format =
-        wallet::barcodeFormatFromString(formatName.toStdString());
-    const wallet::EncodeResult result = encode(format, number.toStdString());
+        wallet::barcodeFormatFromString(std::string(formatName.toLatin1().constData()));
+    const wallet::EncodeResult result = encode(format, toUtf8(number));
     if (!result.ok || !result.matrix.isValid())
         return QVariant();
 
