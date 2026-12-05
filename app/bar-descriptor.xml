@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+    <id>com.github.akosjuhaszme.wallet10</id>
+    <name>Wallet10</name>
+    <versionNumber>0.1.0</versionNumber>
+    <buildId>1</buildId>
+    <author>Wallet10 contributors</author>
+
+    <initialWindow>
+        <autoOrients>true</autoOrients>
+        <aspectRatio>auto</aspectRatio>
+    </initialWindow>
+
+    <configuration name="Device-Debug">
+        <platformArchitecture>armle-v7</platformArchitecture>
+        <asset path="arm/o.le-v7-g/wallet10" entry="true" type="Qnx/Elf">wallet10</asset>
+    </configuration>
+
+    <icon>
+        <image>assets/1440x1440/icon.png</image>
+        <image>assets/720x720/icon.png</image>
+    </icon>
+
+    <asset path="assets">assets</asset>
+    <permission system="true">run_native</permission>
+</qnx>
