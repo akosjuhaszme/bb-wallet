@@ -21,7 +21,7 @@ const char *const kRPatterns[] = {
 };
 const char *const kEan13Parity[] = {
     "LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG",
-    "LGLGGL", "LGGLLG", "LGLGLG", "LGGLGL", "LGLLGL"
+    "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"
 };
 
 bool hasOnlyDigits(const std::string &data)
