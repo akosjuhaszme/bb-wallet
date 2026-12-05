@@ -1,4 +1,5 @@
 add_library(wallet_core STATIC
+    src/Backup.cpp
     src/BarcodeFormat.cpp
     src/CardValidator.cpp
     src/CatimaImporter.cpp
