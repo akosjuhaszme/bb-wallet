@@ -113,28 +113,17 @@ TEST_CASE("catima import balance warning for non-numeric balance")
 TEST_CASE("catima import real-style v2 export with lower-case headers")
 {
     const std::string csv =
-        "2
-"
-        "
-"
-        "_id
-"
-        "Groceries
-"
-        "
-"
-        "_id,store,note,validfrom,expiry,balance,balancetype,cardid,barcodeid,barcodetype,headercolor,starstatus,lastused,archive
-"
-        "1,Corner Shop,,,,25,,4006381333931,,EAN_13,-16777216,0,,0
-"
-        "2,Book Store,,,1767225600000,,,ABC-123,ABC123,CODE_128,,0,,0
-"
-        "
-"
-        "cardId,groupId
-"
-        "1,Groceries
-";
+        "2\n"
+        "\n"
+        "_id\n"
+        "Groceries\n"
+        "\n"
+        "_id,store,note,validfrom,expiry,balance,balancetype,cardid,barcodeid,barcodetype,headercolor,starstatus,lastused,archive\n"
+        "1,Corner Shop,,,,25,,4006381333931,,EAN_13,-16777216,0,,0\n"
+        "2,Book Store,,,1767225600000,,,ABC-123,ABC123,CODE_128,,0,,0\n"
+        "\n"
+        "cardId,groupId\n"
+        "1,Groceries\n";
 
     CatimaImportResult result = importCatimaCsv(csv);
 
