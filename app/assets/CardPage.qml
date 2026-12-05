@@ -83,5 +83,13 @@ Page {
             text: card.issuer ? card.issuer : ""
             textStyle.color: Color.DarkGray
         }
+        Label {
+            horizontalAlignment: HorizontalAlignment.Center
+            visible: card.notes ? true : false
+            text: card.notes ? card.notes : ""
+            multiline: true
+            textStyle.color: Color.DarkGray
+            textStyle.textAlign: TextAlign.Center
+        }
     }
 }

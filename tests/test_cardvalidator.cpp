@@ -124,3 +124,17 @@ TEST_CASE("Card format and website are validated independently")
     card.website = "ftp://example.com";
     CHECK(hasError(validateCard(card), ValidationError::Website));
 }
+
+TEST_CASE("guessBarcodeFormat picks GS1 formats only for valid check digits")
+{
+    CHECK(wallet::guessBarcodeFormat("5901234123457") == wallet::BarcodeEan13);
+    CHECK(wallet::guessBarcodeFormat(" 590-1234-123457 ") == wallet::BarcodeEan13);
+    CHECK(wallet::guessBarcodeFormat("96385074") == wallet::BarcodeEan8);
+    CHECK(wallet::guessBarcodeFormat("036000291452") == wallet::BarcodeUpcA);
+    // Wrong check digit: still a valid Code 128 number.
+    CHECK(wallet::guessBarcodeFormat("5901234123458") == wallet::BarcodeCode128);
+    CHECK(wallet::guessBarcodeFormat("123456") == wallet::BarcodeCode128);
+    CHECK(wallet::guessBarcodeFormat("ABC-123") == wallet::BarcodeCode128);
+    CHECK(wallet::guessBarcodeFormat("\xC3\x81rp\xC3\xA1""d") == wallet::BarcodeQr);
+    CHECK(wallet::guessBarcodeFormat("") == wallet::BarcodeCode128);
+}

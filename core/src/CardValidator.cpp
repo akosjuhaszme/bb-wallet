@@ -117,6 +117,22 @@ std::string normalizeCardNumber(const std::string &number, BarcodeFormat format)
     return normalized;
 }
 
+BarcodeFormat guessBarcodeFormat(const std::string &number)
+{
+    const std::string digits = normalizeCardNumber(number, BarcodeEan13);
+    if (isDigits(digits) && !digits.empty()) {
+        if (digits.size() == 13 && gs1HasValidCheckDigit(digits))
+            return BarcodeEan13;
+        if (digits.size() == 8 && gs1HasValidCheckDigit(digits))
+            return BarcodeEan8;
+        if (digits.size() == 12 && gs1HasValidCheckDigit(digits))
+            return BarcodeUpcA;
+    }
+    if (isPrintableAscii(trim(number)))
+        return BarcodeCode128;
+    return BarcodeQr;
+}
+
 std::vector<ValidationError> validateCard(const Card &card)
 {
     std::vector<ValidationError> errors;
