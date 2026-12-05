@@ -2,6 +2,7 @@ add_executable(wallet_tests
     main.cpp
     test_barcodeformat.cpp
     test_barcodematrix.cpp
+    test_code128.cpp
 )
 target_include_directories(wallet_tests PRIVATE ${PROJECT_SOURCE_DIR}/third_party/doctest)
 target_link_libraries(wallet_tests PRIVATE wallet_core)
