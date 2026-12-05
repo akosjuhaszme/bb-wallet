@@ -2,6 +2,7 @@ add_executable(wallet_tests
     main.cpp
     test_barcodeformat.cpp
     test_barcodematrix.cpp
+    test_catima_importer.cpp
     test_gs1.cpp
     test_ean.cpp
     test_inmemory_repository.cpp
