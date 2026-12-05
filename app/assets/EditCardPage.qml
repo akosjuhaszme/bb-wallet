@@ -6,6 +6,7 @@ Page {
     property variant cardId: 0
     property string colorHex: "#1e88e5"
     signal done()
+    signal scanRequested()
 
     titleBar: TitleBar {
         title: editPage.cardId == 0 ? qsTr("Add card") : qsTr("Edit card")
@@ -18,6 +19,15 @@ Page {
             onTriggered: editPage.save()
         }
     }
+
+    actions: [
+        ActionItem {
+            title: qsTr("Scan barcode")
+            imageSource: "asset:///images/ic_scan.png"
+            ActionBar.placement: ActionBarPlacement.Signature
+            onTriggered: editPage.scanRequested()
+        }
+    ]
 
     ScrollView {
         Container {
@@ -101,6 +111,14 @@ Page {
             }
         }
         return false;
+    }
+
+    function applyScan(number, format) {
+        numberField.text = number;
+        selectByValue(formatDropDown, format);
+        errorLabel.text = "";
+        if (nameField.text == "")
+            nameField.requestFocus();
     }
 
     function load(id) {
