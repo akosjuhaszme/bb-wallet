@@ -136,6 +136,18 @@ NavigationPane {
                 }
             },
             ActionItem {
+                title: qsTr("Sort")
+                ActionBar.placement: ActionBarPlacement.InOverflow
+                onTriggered: {
+                    var mode = _cards.sortMode();
+                    sortDialog.clearList();
+                    sortDialog.appendItem(qsTr("By name"), true, mode == "name");
+                    sortDialog.appendItem(qsTr("By issuer"), true, mode == "issuer");
+                    sortDialog.appendItem(qsTr("Most used first"), true, mode == "used");
+                    sortDialog.show();
+                }
+            },
+            ActionItem {
                 title: qsTr("Back up cards")
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
@@ -168,6 +180,17 @@ NavigationPane {
             },
             SystemToast {
                 id: toast
+            },
+            SystemListDialog {
+                id: sortDialog
+                title: qsTr("Sort cards")
+                selectionMode: ListSelectionMode.Single
+                onFinished: {
+                    if (value != SystemUiResult.ConfirmButtonSelection || selectedIndices.length == 0)
+                        return;
+                    var modes = ["name", "issuer", "used"];
+                    _cards.setSortMode(modes[selectedIndices[0]]);
+                }
             },
             FilePicker {
                 id: importPicker

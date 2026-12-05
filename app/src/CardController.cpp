@@ -12,6 +12,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSettings>
 #include <vector>
 
 namespace {
@@ -59,10 +60,30 @@ CardController::CardController(wallet::CardRepository *repository, const wallet:
 {
 }
 
+QString CardController::sortMode() const
+{
+    const QString mode = QSettings().value("cards/sort", "name").toString();
+    return (mode == "issuer" || mode == "used") ? mode : QString("name");
+}
+
+void CardController::setSortMode(const QString &mode)
+{
+    if (mode == sortMode())
+        return;
+    QSettings().setValue("cards/sort", mode);
+    Q_EMIT cardsChanged();
+}
+
 QVariantList CardController::cards() const
 {
     QVariantList result;
-    const std::vector<wallet::Card> all = m_repository->list(wallet::SortByName);
+    const QString mode = sortMode();
+    wallet::CardSort sort = wallet::SortByName;
+    if (mode == "issuer")
+        sort = wallet::SortByIssuer;
+    else if (mode == "used")
+        sort = wallet::SortByMostUsed;
+    const std::vector<wallet::Card> all = m_repository->list(sort);
     for (size_t i = 0; i < all.size(); ++i)
         result.append(toVariant(all[i]));
     return result;

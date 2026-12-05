@@ -22,6 +22,9 @@ using namespace bb::cascades;
 Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
+    // Needed by the default QSettings() used for preferences.
+    QCoreApplication::setOrganizationName("Wallet10");
+    QCoreApplication::setApplicationName("Wallet10");
     ApplicationUI mainApp;
     return Application::exec();
 }

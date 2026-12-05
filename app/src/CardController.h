@@ -24,8 +24,11 @@ public:
     CardController(wallet::CardRepository *repository, const wallet::Clock &clock,
                    QObject *parent = 0);
 
-    // All cards, sorted by name.
+    // All cards in the current sort order.
     Q_INVOKABLE QVariantList cards() const;
+    // "name" (default), "issuer" or "used"; persisted in QSettings.
+    Q_INVOKABLE QString sortMode() const;
+    Q_INVOKABLE void setSortMode(const QString &mode);
     // One card; an empty map if the id is unknown.
     Q_INVOKABLE QVariantMap card(const QVariant &id) const;
     // Validates and stores the card (adds it when id is 0 or missing).
