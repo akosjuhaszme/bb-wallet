@@ -8,24 +8,28 @@ Later also: encrypted copies of your ID documents.
 
 > Bug reports and ideas are welcome in English (Hungarian is fine too) via [Issues](../../issues/new/choose).
 
-> **Status: early development (pre-alpha).** No installable `.bar` yet – see the [roadmap](docs/ROADMAP.md).
+> **Status: alpha.** Unsigned development builds run on a BlackBerry Passport (OS 10.3.3). Every push to `main` builds a
+> `.bar` in CI (artifact `wallet10-dev-bar` on the [Actions](../../actions) page). See the [roadmap](docs/ROADMAP.md).
 
 ## Features
 
-Planned for the first release (M1 – MVP):
+Working now:
 
-- Add a card manually: name, card number, barcode type, colour
-- Store cards locally on the device (SQLite, nothing leaves the phone)
-- Show the card's barcode large and high-contrast (white background), ready to scan
+- Add, edit and delete cards: name, issuer, card number, barcode type, colour, notes
+- Barcode type "Automatic": guessed from the number (EAN-13 / EAN-8 / UPC-A by check digit, else Code 128)
+- Scan a card's barcode with the camera (EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR)
+- Cards stored locally on the device (SQLite, nothing leaves the phone)
+- The card's barcode shown large and high-contrast, sized to the screen with sharp bars
 - Barcode types: EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR, or "number only"
+- Sort by name, issuer or most used
+- Back up all cards to a JSON file in Documents and restore it; import a [Catima](https://catima.app/) CSV export
 
-Later milestones:
+Planned:
 
-- Scan a card's barcode with the camera
 - Points balance and transaction history, optional prompt after each use
+- UPC-E
 - Custom colours, logos and photos of the physical card
-- List and grid view, sorting, quick-barcode action and Active Frame
-- Backup / restore to a file
+- Grid view, quick-barcode action and Active Frame, Hungarian translation
 - Optional preset programs per region (community maintained)
 - Copies of ID documents (ID card, driving licence, passport, insurance card): photos and key fields, encrypted and behind an app lock
 
@@ -38,8 +42,9 @@ Magnetic-stripe-only cards cannot be supported – there is no way to emulate a 
 
 ## Install
 
-Not released yet. When it is, signed `.bar` files will be attached to [GitHub Releases](../../releases)
-and can be sideloaded e.g. with Sachesi, the BB10 Native SDK (`blackberry-deploy`) or any sideload tool.
+No signed release yet. Development builds: download the `wallet10-dev-bar` artifact of the latest `main` run on the
+[Actions](../../actions) page and sideload it to a device in development mode (e.g. `blackberry-deploy`, Sachesi,
+or any dev-mode sideload tool). Development builds are unsigned and need a device that accepts them.
 
 ## Build
 
