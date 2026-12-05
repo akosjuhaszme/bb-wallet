@@ -20,6 +20,8 @@ NavigationPane {
     id: nav
 
     onPopTransitionEnded: {
+        if (page.closeCamera)
+            page.closeCamera();
         page.destroy();
     }
 
@@ -94,7 +96,7 @@ NavigationPane {
                 }
 
                 function editCard(id) {
-                    nav.openEditor(id);
+                    nav.openEditor(id, false);
                 }
 
                 function confirmDelete(id, name) {
@@ -121,7 +123,15 @@ NavigationPane {
                 imageSource: "asset:///images/ic_add.png"
                 ActionBar.placement: ActionBarPlacement.Signature
                 onTriggered: {
-                    nav.openEditor(0);
+                    nav.openEditor(0, false);
+                }
+            },
+            ActionItem {
+                title: qsTr("Scan card")
+                imageSource: "asset:///images/ic_scan.png"
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: {
+                    nav.openEditor(0, true);
                 }
             }
         ]
@@ -130,6 +140,10 @@ NavigationPane {
             ComponentDefinition {
                 id: editPageDefinition
                 source: "asset:///EditCardPage.qml"
+            },
+            ComponentDefinition {
+                id: scanPageDefinition
+                source: "asset:///ScanPage.qml"
             },
             ComponentDefinition {
                 id: cardPageDefinition
@@ -149,11 +163,42 @@ NavigationPane {
         ]
     }
 
-    function openEditor(id) {
+    property variant editor
+    property bool scanForNewCard: false
+
+    function openEditor(id, scanFirst) {
+        if (scanFirst) {
+            // Scan first; the editor opens with the result (see handleScan).
+            openScanner(true);
+            return;
+        }
         var page = editPageDefinition.createObject();
         page.load(id);
         page.done.connect(nav.popEditor);
+        page.scanRequested.connect(nav.openScanner);
+        editor = page;
         nav.push(page);
+    }
+
+    function openScanner(forNewCard) {
+        // Called without an argument from the editor's "Scan barcode" action.
+        scanForNewCard = forNewCard ? true : false;
+        var page = scanPageDefinition.createObject();
+        page.scanned.connect(nav.handleScan);
+        nav.push(page);
+    }
+
+    function handleScan(number, format) {
+        if (scanForNewCard) {
+            scanForNewCard = false;
+            nav.pop();
+            openEditor(0, false);
+            editor.applyScan(number, format);
+            return;
+        }
+        if (editor)
+            editor.applyScan(number, format);
+        nav.pop();
     }
 
     function popEditor() {
