@@ -16,6 +16,7 @@
 APP_NAME = wallet10
 
 CONFIG += qt warn_on cascades10
+QT += sql
 QMAKE_CXXFLAGS += -std=gnu++11
 
 include(config.pri)

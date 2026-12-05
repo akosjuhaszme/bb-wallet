@@ -19,15 +19,23 @@ device {
     CONFIG(debug, debug|release) {
         SOURCES += \
             $$quote($$BASEDIR/src/applicationui.cpp) \
+            $$quote($$BASEDIR/src/SqlCardRepository.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/applicationui.h) \
+            $$quote($$BASEDIR/src/SqlCardRepository.h) \
+            $$quote($$BASEDIR/src/SqlCardRepositoryMapping.h)
     }
 
     CONFIG(release, debug|release) {
         SOURCES += \
             $$quote($$BASEDIR/src/applicationui.cpp) \
+            $$quote($$BASEDIR/src/SqlCardRepository.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/applicationui.h) \
+            $$quote($$BASEDIR/src/SqlCardRepository.h) \
+            $$quote($$BASEDIR/src/SqlCardRepositoryMapping.h)
     }
 }
 
@@ -35,8 +43,12 @@ simulator {
     CONFIG(debug, debug|release) {
         SOURCES += \
             $$quote($$BASEDIR/src/applicationui.cpp) \
+            $$quote($$BASEDIR/src/SqlCardRepository.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/applicationui.h) \
+            $$quote($$BASEDIR/src/SqlCardRepository.h) \
+            $$quote($$BASEDIR/src/SqlCardRepositoryMapping.h)
     }
 }
 

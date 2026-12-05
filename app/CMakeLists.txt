@@ -25,6 +25,9 @@ qt4_wrap_cpp(MOC_SOURCES src/applicationui.h)
 add_executable(wallet10
     src/main.cpp
     src/applicationui.cpp
+    src/SqlCardRepository.cpp
+    src/SqlCardRepository.h
+    src/SqlCardRepositoryMapping.h
     ${WALLET_CORE_SOURCES}
     "${WALLET_ROOT}/third_party/qrcodegen/qrcodegen.c"
     ${MOC_SOURCES}
