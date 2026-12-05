@@ -40,6 +40,5 @@ implementation. The qmake build, package command, installation, and rendering on
 still need to be verified manually against the installed 10.3.1 SDK. No device-specific APIs beyond Cascades 10.3.1
 (QML import 1.4) are used.
 
-For barcode rendering, build and install the app, open **Show sample barcode**, and verify the EAN-13 code and number are
-centred on a white page and scan successfully. Repeat in portrait orientation and confirm the 1-D modules remain sharp
-and use the longer screen axis.
+For barcode rendering, build and install the app, add a card (e.g. EAN-13 `5901234123457`), tap it, and check that
+the barcode is centred on a white page with sharp bars and scans successfully from the screen.
