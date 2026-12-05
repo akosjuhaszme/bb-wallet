@@ -73,6 +73,8 @@ QVariantMap CardController::card(const QVariant &id) const
 QString CardController::save(const QVariantMap &map)
 {
     wallet::Card card = fromVariant(map);
+    if (map.value("format").toString() == "auto")
+        card.format = wallet::guessBarcodeFormat(card.number);
     if (card.id != 0) {
         // Keep the fields the edit page does not show.
         wallet::Card stored;
@@ -126,12 +128,13 @@ void CardController::markUsed(const QVariant &id)
 QStringList CardController::formatKeys() const
 {
     QStringList keys;
-    keys << "ean13" << "ean8" << "upca" << "code128" << "code39" << "qr" << "none";
+    keys << "auto" << "ean13" << "ean8" << "upca" << "code128" << "code39" << "qr" << "none";
     return keys;
 }
 
 QString CardController::formatLabel(const QString &key) const
 {
+    if (key == "auto")    return tr("Automatic (from the number)");
     if (key == "ean13")   return "EAN-13";
     if (key == "ean8")    return "EAN-8";
     if (key == "upca")    return "UPC-A";
