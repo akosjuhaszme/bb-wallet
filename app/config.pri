@@ -67,6 +67,7 @@ OTHER_FILES += \
     $$quote($$BASEDIR/assets/EditCardPage.qml) \
     $$quote($$BASEDIR/assets/CardPage.qml) \
     $$quote($$BASEDIR/assets/ScanPage.qml) \
+    $$quote($$BASEDIR/assets/PointsHistoryPage.qml) \
     $$quote($$BASEDIR/assets/1440x1440/icon.png) \
     $$quote($$BASEDIR/assets/720x720/icon.png)
 

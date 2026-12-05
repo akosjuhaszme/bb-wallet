@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 // One card: its barcode as large as the screen allows, with the number below.
 import bb.cascades 1.4
+import bb.system 1.2
 
 Page {
     id: cardPage
     property variant cardId: 0
+    property variant navPane
     property variant card: ({})
     property int areaWidth: 0
     property int areaHeight: 0
@@ -13,6 +15,57 @@ Page {
         card = _cards.card(cardId);
         render();
     }
+
+    function reloadCard() {
+        card = _cards.card(cardId);
+    }
+
+    actions: [
+        ActionItem {
+            title: qsTr("Add / redeem points")
+            ActionBar.placement: ActionBarPlacement.OnBar
+            onTriggered: {
+                pointsPrompt.inputField.defaultText = "";
+                pointsPrompt.show();
+            }
+        },
+        ActionItem {
+            title: qsTr("Points history")
+            ActionBar.placement: ActionBarPlacement.InOverflow
+            onTriggered: {
+                var page = historyPageDefinition.createObject();
+                page.cardId = cardPage.cardId;
+                cardPage.navPane.push(page);
+            }
+        }
+    ]
+
+    attachedObjects: [
+        SystemPrompt {
+            id: pointsPrompt
+            title: qsTr("Points")
+            body: qsTr("Points to add (use a minus sign to redeem, e.g. -20):")
+            inputField.emptyText: "50"
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection)
+                    return;
+                var error = _cards.addPoints(cardPage.cardId, inputFieldTextEntry(), "");
+                if (error != "") {
+                    pointsToast.body = error;
+                    pointsToast.show();
+                } else {
+                    cardPage.reloadCard();
+                }
+            }
+        },
+        SystemToast {
+            id: pointsToast
+        },
+        ComponentDefinition {
+            id: historyPageDefinition
+            source: "asset:///PointsHistoryPage.qml"
+        }
+    ]
 
     function render() {
         if (!card.format || card.format == "none" || areaWidth <= 0 || areaHeight <= 0) {
@@ -82,6 +135,11 @@ Page {
             visible: card.issuer ? true : false
             text: card.issuer ? card.issuer : ""
             textStyle.color: Color.DarkGray
+        }
+        Label {
+            horizontalAlignment: HorizontalAlignment.Center
+            text: qsTr("%1 points").arg(card.points ? card.points : 0)
+            textStyle.color: Color.Black
         }
         Label {
             horizontalAlignment: HorizontalAlignment.Center

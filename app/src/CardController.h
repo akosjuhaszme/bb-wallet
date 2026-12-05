@@ -41,6 +41,11 @@ public:
     Q_INVOKABLE QStringList formatKeys() const;
     Q_INVOKABLE QString formatLabel(const QString &key) const;
 
+    // Adds (positive) or redeems (negative) points. Returns "" or an error message.
+    Q_INVOKABLE QString addPoints(const QVariant &id, const QString &delta, const QString &note);
+    // Newest first: { delta, balanceAfter, createdAt (ms, for QML Date), note }.
+    Q_INVOKABLE QVariantList pointsHistory(const QVariant &id) const;
+
     // Writes all cards to a JSON backup in the shared Documents folder.
     // Returns { ok: bool, message: QString, path: QString }.
     Q_INVOKABLE QVariantMap exportBackup();
