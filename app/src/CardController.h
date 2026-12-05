@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+// Bridge between the QML pages and the core CardRepository port.
+#ifndef WALLET10_CARDCONTROLLER_H
+#define WALLET10_CARDCONTROLLER_H
+
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QVariant>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include "wallet/Card.h"
+
+namespace wallet { class CardRepository; class Clock; }
+
+// Exposed to QML as "_cards". Cards travel as QVariantMaps with the keys
+// id, name, issuer, number, format (string, e.g. "ean13"), colorHex ("#RRGGBB"),
+// points, notes, website, useCount.
+class CardController : public QObject
+{
+    Q_OBJECT
+public:
+    CardController(wallet::CardRepository *repository, const wallet::Clock &clock,
+                   QObject *parent = 0);
+
+    // All cards, sorted by name.
+    Q_INVOKABLE QVariantList cards() const;
+    // One card; an empty map if the id is unknown.
+    Q_INVOKABLE QVariantMap card(const QVariant &id) const;
+    // Validates and stores the card (adds it when id is 0 or missing).
+    // Returns an empty string on success, otherwise a message for the user.
+    Q_INVOKABLE QString save(const QVariantMap &card);
+    Q_INVOKABLE bool remove(const QVariant &id);
+    // Counts a use (opening the barcode page) for "most used" sorting.
+    Q_INVOKABLE void markUsed(const QVariant &id);
+    // Format keys and their labels, in the order shown in the format picker.
+    Q_INVOKABLE QStringList formatKeys() const;
+    Q_INVOKABLE QString formatLabel(const QString &key) const;
+
+    static QVariantMap toVariant(const wallet::Card &card);
+    static wallet::Card fromVariant(const QVariantMap &map);
+
+Q_SIGNALS:
+    void cardsChanged();
+
+private:
+    wallet::CardRepository *m_repository;
+    const wallet::Clock &m_clock;
+};
+
+#endif // WALLET10_CARDCONTROLLER_H

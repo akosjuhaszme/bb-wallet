@@ -12,8 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+// Modified for Wallet10 (MIT for the changes).
 #include "applicationui.h"
+
+#include "CardController.h"
+#include "wallet/InMemoryCardRepository.h"
 
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Application>
@@ -22,13 +25,24 @@
 using namespace bb::cascades;
 
 ApplicationUI::ApplicationUI(QObject *parent) :
-    QObject(parent)
+    QObject(parent),
+    // TODO(#26): switch to SqlCardRepository so cards survive a restart.
+    m_repository(new wallet::InMemoryCardRepository(m_clock)),
+    m_cards(0)
 {
+    m_cards = new CardController(m_repository, m_clock, this);
+
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
+    qml->setContextProperty("_cards", m_cards);
     if (!qml->hasErrors()) {
         AbstractPane *root = qml->createRootObject<AbstractPane>();
         if (root) {
             Application::instance()->setScene(root);
         }
     }
+}
+
+ApplicationUI::~ApplicationUI()
+{
+    delete m_repository;
 }

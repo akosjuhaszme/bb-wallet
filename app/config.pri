@@ -18,31 +18,45 @@ BASEDIR = $$quote($$_PRO_FILE_PWD_)
 device {
     CONFIG(debug, debug|release) {
         SOURCES += \
+            $$quote($$BASEDIR/src/CardController.cpp) \
             $$quote($$BASEDIR/src/applicationui.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/CardController.h) \
+            $$quote($$BASEDIR/src/QtClock.h) \
+            $$quote($$BASEDIR/src/applicationui.h)
     }
 
     CONFIG(release, debug|release) {
         SOURCES += \
+            $$quote($$BASEDIR/src/CardController.cpp) \
             $$quote($$BASEDIR/src/applicationui.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/CardController.h) \
+            $$quote($$BASEDIR/src/QtClock.h) \
+            $$quote($$BASEDIR/src/applicationui.h)
     }
 }
 
 simulator {
     CONFIG(debug, debug|release) {
         SOURCES += \
+            $$quote($$BASEDIR/src/CardController.cpp) \
             $$quote($$BASEDIR/src/applicationui.cpp) \
             $$quote($$BASEDIR/src/main.cpp)
-        HEADERS += $$quote($$BASEDIR/src/applicationui.h)
+        HEADERS += \
+            $$quote($$BASEDIR/src/CardController.h) \
+            $$quote($$BASEDIR/src/QtClock.h) \
+            $$quote($$BASEDIR/src/applicationui.h)
     }
 }
 
 OTHER_FILES += \
     $$quote($$BASEDIR/bar-descriptor.xml) \
     $$quote($$BASEDIR/assets/main.qml) \
+    $$quote($$BASEDIR/assets/EditCardPage.qml) \
+    $$quote($$BASEDIR/assets/CardPage.qml) \
     $$quote($$BASEDIR/assets/1440x1440/icon.png) \
     $$quote($$BASEDIR/assets/720x720/icon.png)
 
