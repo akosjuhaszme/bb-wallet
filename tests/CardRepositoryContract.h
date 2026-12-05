@@ -6,6 +6,7 @@
 #include "wallet/Clock.h"
 
 #include <memory>
+#include <limits>
 
 namespace wallet {
 namespace test {
@@ -131,6 +132,122 @@ void runCardRepositoryContract(const Factory &factory)
         CHECK(updated.createdAt == 111);
         CHECK(updated.updatedAt == 222);
         CHECK(updated.name == "Updated");
+    }
+
+    SUBCASE("points changes update the balance and return transactions")
+    {
+        FixedClock clock(111);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        Card card;
+        card.points = 20;
+        const int64_t cardId = repository->add(card);
+        PointsTransaction earned;
+        CHECK(repository->addPoints(cardId, 5, "earned", &earned));
+        CHECK(earned.cardId == cardId);
+        CHECK(earned.delta == 5);
+        CHECK(earned.balanceAfter == 25);
+        CHECK(earned.createdAt == 111);
+        CHECK(earned.note == "earned");
+
+        clock.setNowUnixSeconds(222);
+        PointsTransaction spent;
+        CHECK(repository->addPoints(cardId, -7, "spent", &spent));
+        CHECK(spent.cardId == cardId);
+        CHECK(spent.delta == -7);
+        CHECK(spent.balanceAfter == 18);
+        CHECK(spent.createdAt == 222);
+        CHECK(spent.note == "spent");
+
+        Card updated;
+        CHECK(repository->get(cardId, &updated));
+        CHECK(updated.points == 18);
+    }
+
+    SUBCASE("points history is newest first")
+    {
+        FixedClock clock(111);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        Card card;
+        const int64_t cardId = repository->add(card);
+        PointsTransaction first;
+        PointsTransaction second;
+        CHECK(repository->addPoints(cardId, 10, "first", &first));
+        clock.setNowUnixSeconds(111);
+        CHECK(repository->addPoints(cardId, 2, "second", &second));
+
+        const std::vector<PointsTransaction> history = repository->pointsHistory(cardId);
+        CHECK(history.size() == 2);
+        if (history.size() == 2) {
+            CHECK(history[0].id == second.id);
+            CHECK(history[0].note == "second");
+            CHECK(history[1].id == first.id);
+            CHECK(history[1].note == "first");
+        }
+    }
+
+    SUBCASE("points changes reject negative balances and overflow")
+    {
+        FixedClock clock(1);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        Card card;
+        card.points = 3;
+        const int64_t cardId = repository->add(card);
+        PointsTransaction transaction;
+        CHECK_FALSE(repository->addPoints(cardId, -4, "too much", &transaction));
+
+        Card actual;
+        CHECK(repository->get(cardId, &actual));
+        CHECK(actual.points == 3);
+        CHECK(repository->pointsHistory(cardId).empty());
+
+        card.points = std::numeric_limits<int64_t>::max();
+        const int64_t maxBalanceCardId = repository->add(card);
+        CHECK_FALSE(repository->addPoints(maxBalanceCardId, 1, "overflow", &transaction));
+        CHECK(repository->get(maxBalanceCardId, &actual));
+        CHECK(actual.points == std::numeric_limits<int64_t>::max());
+        CHECK(repository->pointsHistory(maxBalanceCardId).empty());
+    }
+
+    SUBCASE("unknown cards cannot receive points")
+    {
+        FixedClock clock(1);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        PointsTransaction transaction;
+        CHECK_FALSE(repository->addPoints(999, 1, "unknown", &transaction));
+        CHECK(repository->pointsHistory(999).empty());
+    }
+
+    SUBCASE("removing a card removes its points history")
+    {
+        FixedClock clock(1);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        Card card;
+        const int64_t cardId = repository->add(card);
+        PointsTransaction transaction;
+        CHECK(repository->addPoints(cardId, 1, "earned", &transaction));
+        CHECK(repository->pointsHistory(cardId).size() == 1);
+        CHECK(repository->remove(cardId));
+        CHECK(repository->pointsHistory(cardId).empty());
     }
 
     SUBCASE("list supports every sort order with deterministic ties")

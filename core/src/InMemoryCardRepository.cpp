@@ -32,7 +32,7 @@ int compareAsciiCaseInsensitive(const std::string &left, const std::string &righ
 } // namespace
 
 InMemoryCardRepository::InMemoryCardRepository(const Clock &clock)
-    : clock(clock), nextId(1)
+    : clock(clock), nextId(1), nextPointsTransactionId(1)
 {
 }
 
@@ -115,6 +115,13 @@ bool InMemoryCardRepository::remove(int64_t id)
     for (std::vector<Card>::iterator it = cards.begin(); it != cards.end(); ++it) {
         if (it->id == id) {
             cards.erase(it);
+            for (std::vector<PointsTransaction>::iterator transaction = pointsTransactions.begin();
+                 transaction != pointsTransactions.end();) {
+                if (transaction->cardId == id)
+                    transaction = pointsTransactions.erase(transaction);
+                else
+                    ++transaction;
+            }
             return true;
         }
     }
@@ -126,6 +133,56 @@ int InMemoryCardRepository::count() const
     if (cards.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
         return std::numeric_limits<int>::max();
     return static_cast<int>(cards.size());
+}
+
+bool InMemoryCardRepository::addPoints(int64_t cardId, int64_t delta, const std::string &note,
+                                       PointsTransaction *out)
+{
+    if (out == 0 || nextPointsTransactionId <= 0)
+        return false;
+
+    for (std::size_t i = 0; i < cards.size(); ++i) {
+        if (cards[i].id != cardId)
+            continue;
+
+        const int64_t balance = cards[i].points;
+        if ((delta > 0 && balance > std::numeric_limits<int64_t>::max() - delta) ||
+            (delta < 0 && balance < std::numeric_limits<int64_t>::min() - delta))
+            return false;
+
+        const int64_t balanceAfter = balance + delta;
+        if (balanceAfter < 0)
+            return false;
+
+        PointsTransaction transaction;
+        transaction.id = nextPointsTransactionId;
+        transaction.cardId = cardId;
+        transaction.delta = delta;
+        transaction.balanceAfter = balanceAfter;
+        transaction.createdAt = clock.nowUnixSeconds();
+        transaction.note = note;
+        pointsTransactions.push_back(transaction);
+
+        cards[i].points = balanceAfter;
+        if (nextPointsTransactionId == std::numeric_limits<int64_t>::max())
+            nextPointsTransactionId = 0;
+        else
+            ++nextPointsTransactionId;
+        *out = transaction;
+        return true;
+    }
+
+    return false;
+}
+
+std::vector<PointsTransaction> InMemoryCardRepository::pointsHistory(int64_t cardId) const
+{
+    std::vector<PointsTransaction> history;
+    for (std::size_t i = pointsTransactions.size(); i > 0; --i) {
+        if (pointsTransactions[i - 1].cardId == cardId)
+            history.push_back(pointsTransactions[i - 1]);
+    }
+    return history;
 }
 
 } // namespace wallet

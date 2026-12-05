@@ -3,8 +3,10 @@
 #define WALLET_CARDREPOSITORY_H
 
 #include "wallet/Card.h"
+#include "wallet/PointsTransaction.h"
 
 #include <stdint.h>
+#include <string>
 #include <vector>
 
 namespace wallet {
@@ -26,6 +28,9 @@ public:
     virtual bool update(const Card &card) = 0;
     virtual bool remove(int64_t id) = 0;
     virtual int count() const = 0;
+    virtual bool addPoints(int64_t cardId, int64_t delta, const std::string &note,
+                           PointsTransaction *out) = 0;
+    virtual std::vector<PointsTransaction> pointsHistory(int64_t cardId) const = 0;
 };
 
 } // namespace wallet

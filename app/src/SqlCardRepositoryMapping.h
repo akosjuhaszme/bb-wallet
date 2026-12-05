@@ -3,6 +3,7 @@
 #define WALLET_SQLCARDREPOSITORYMAPPING_H
 
 #include "wallet/Card.h"
+#include "wallet/PointsTransaction.h"
 
 #include <QtCore/QByteArray>
 #include <QtCore/QString>
@@ -12,7 +13,7 @@
 namespace wallet {
 namespace sqlcardrepository {
 
-static const int SchemaVersion = 1;
+static const int SchemaVersion = 2;
 static const char CreateCardsTableSql[] =
     "CREATE TABLE cards ("
     "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -33,6 +34,17 @@ static const char CreateCardsTableSql[] =
     "created_at INTEGER NOT NULL,"
     "updated_at INTEGER NOT NULL"
     ")";
+static const char CreatePointsTransactionsTableSql[] =
+    "CREATE TABLE points_transactions ("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,"
+    "delta INTEGER NOT NULL,"
+    "balance_after INTEGER NOT NULL,"
+    "created_at INTEGER NOT NULL,"
+    "note TEXT NOT NULL DEFAULT ''"
+    ")";
+static const char CreatePointsTransactionsIndexSql[] =
+    "CREATE INDEX points_transactions_card_id_idx ON points_transactions(card_id)";
 static const char GetCardSql[] =
     "SELECT id, kind, name, issuer, number, format, color_argb, points, "
     "website, notes, sort_order, use_count, created_at, updated_at "
@@ -66,7 +78,18 @@ static const char UpdateCardSql[] =
     "sort_order = :sort_order, use_count = :use_count, updated_at = :updated_at "
     "WHERE id = :id";
 static const char RemoveCardSql[] = "DELETE FROM cards WHERE id = :id";
+static const char RemovePointsTransactionsSql[] =
+    "DELETE FROM points_transactions WHERE card_id = :card_id";
 static const char CountCardsSql[] = "SELECT COUNT(*) FROM cards";
+static const char GetPointsBalanceSql[] = "SELECT points FROM cards WHERE id = :card_id";
+static const char UpdatePointsBalanceSql[] =
+    "UPDATE cards SET points = :points WHERE id = :card_id";
+static const char InsertPointsTransactionSql[] =
+    "INSERT INTO points_transactions (card_id, delta, balance_after, created_at, note) "
+    "VALUES (:card_id, :delta, :balance_after, :created_at, :note)";
+static const char ListPointsHistorySql[] =
+    "SELECT id, card_id, delta, balance_after, created_at, note "
+    "FROM points_transactions WHERE card_id = :card_id ORDER BY id DESC";
 
 inline void bindCardFields(QSqlQuery *query, const Card &card)
 {
@@ -110,6 +133,22 @@ inline bool mapRowToCard(const QSqlQuery &row, Card *out)
     card.createdAt = row.value(12).toLongLong();
     card.updatedAt = row.value(13).toLongLong();
     *out = card;
+    return true;
+}
+
+inline bool mapRowToPointsTransaction(const QSqlQuery &row, PointsTransaction *out)
+{
+    if (out == 0)
+        return false;
+
+    PointsTransaction transaction;
+    transaction.id = row.value(0).toLongLong();
+    transaction.cardId = row.value(1).toLongLong();
+    transaction.delta = row.value(2).toLongLong();
+    transaction.balanceAfter = row.value(3).toLongLong();
+    transaction.createdAt = row.value(4).toLongLong();
+    mapUtf8Value(row.value(5), &transaction.note);
+    *out = transaction;
     return true;
 }
 

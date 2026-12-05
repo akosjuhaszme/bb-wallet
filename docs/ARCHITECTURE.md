@@ -48,7 +48,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Language level:** C++11 language features as supported by GCC 4.8, with standard-library facilities limited to C++03. No exceptions or RTTI; no `<array>`, `<unordered_map>`, `<unordered_set>`, smart pointers other than `std::auto_ptr`, `std::to_string`, `<thread>`, or `<regex>`.
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
-- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation. Points transactions are added in M2.
+- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`, points balance changes/history). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
 - **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
 
 ## App module (BB10)
@@ -59,7 +59,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Storage:** SQLite database in the app's `data/` directory via QtSql. Schema is versioned with `PRAGMA user_version` and migrated forward on start-up.
 - **Active Frame / invocation (later):** cover showing the most-used card; "Quick barcode" action.
 
-## Data model (SQLite, schema v1)
+## Data model (SQLite, schema v2)
 
 ```sql
 CREATE TABLE cards (
@@ -80,13 +80,15 @@ CREATE TABLE cards (
   created_at  INTEGER NOT NULL,
   updated_at  INTEGER NOT NULL
 );
-CREATE TABLE transactions (            -- M2
+CREATE TABLE points_transactions (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   card_id    INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
   delta      INTEGER NOT NULL,
-  note       TEXT NOT NULL DEFAULT '',
-  created_at INTEGER NOT NULL
+  balance_after INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  note       TEXT NOT NULL DEFAULT ''
 );
+CREATE INDEX points_transactions_card_id_idx ON points_transactions(card_id);
 ```
 
 ## Assumptions (to be confirmed)

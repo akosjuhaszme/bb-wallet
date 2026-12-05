@@ -7,6 +7,8 @@
 #include <QtSql/QSqlError>
 #include <QtSql/QSqlQuery>
 
+#include <limits>
+
 namespace wallet {
 namespace {
 
@@ -147,11 +149,40 @@ bool SqlCardRepository::remove(int64_t id)
     if (!isOpen())
         return false;
 
-    QSqlQuery query(database);
-    if (!query.prepare(QLatin1String(sqlcardrepository::RemoveCardSql)))
+    if (!database.transaction())
         return false;
-    query.bindValue(":id", static_cast<qlonglong>(id));
-    return query.exec() && query.numRowsAffected() > 0;
+
+    {
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::RemovePointsTransactionsSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":card_id", static_cast<qlonglong>(id));
+        if (!query.exec()) {
+            database.rollback();
+            return false;
+        }
+    }
+
+    {
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::RemoveCardSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":id", static_cast<qlonglong>(id));
+        if (!query.exec() || query.numRowsAffected() <= 0) {
+            database.rollback();
+            return false;
+        }
+    }
+
+    if (!database.commit()) {
+        database.rollback();
+        return false;
+    }
+    return true;
 }
 
 int SqlCardRepository::count() const
@@ -163,6 +194,112 @@ int SqlCardRepository::count() const
     if (!query.exec(QLatin1String(sqlcardrepository::CountCardsSql)) || !query.next())
         return 0;
     return query.value(0).toInt();
+}
+
+bool SqlCardRepository::addPoints(int64_t cardId, int64_t delta, const std::string &note,
+                                  PointsTransaction *out)
+{
+    if (!isOpen() || cardId <= 0 || out == 0 || !database.transaction())
+        return false;
+
+    int64_t balance = 0;
+    {
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::GetPointsBalanceSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+        if (!query.exec() || !query.next()) {
+            database.rollback();
+            return false;
+        }
+        balance = query.value(0).toLongLong();
+        query.finish();
+    }
+
+    if ((delta > 0 && balance > std::numeric_limits<int64_t>::max() - delta) ||
+        (delta < 0 && balance < std::numeric_limits<int64_t>::min() - delta)) {
+        database.rollback();
+        return false;
+    }
+    const int64_t balanceAfter = balance + delta;
+    if (balanceAfter < 0) {
+        database.rollback();
+        return false;
+    }
+
+    {
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::UpdatePointsBalanceSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":points", static_cast<qlonglong>(balanceAfter));
+        query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+        if (!query.exec() || query.numRowsAffected() <= 0) {
+            database.rollback();
+            return false;
+        }
+    }
+
+    PointsTransaction transaction;
+    transaction.cardId = cardId;
+    transaction.delta = delta;
+    transaction.balanceAfter = balanceAfter;
+    transaction.createdAt =
+        static_cast<int64_t>(QDateTime::currentDateTime().toTime_t());
+    transaction.note = note;
+    {
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::InsertPointsTransactionSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+        query.bindValue(":delta", static_cast<qlonglong>(delta));
+        query.bindValue(":balance_after", static_cast<qlonglong>(balanceAfter));
+        query.bindValue(":created_at", static_cast<qlonglong>(transaction.createdAt));
+        query.bindValue(":note", QString::fromUtf8(note.c_str()));
+        if (!query.exec()) {
+            database.rollback();
+            return false;
+        }
+        transaction.id = query.lastInsertId().toLongLong();
+        query.finish();
+    }
+    if (transaction.id <= 0) {
+        database.rollback();
+        return false;
+    }
+
+    if (!database.commit()) {
+        database.rollback();
+        return false;
+    }
+    *out = transaction;
+    return true;
+}
+
+std::vector<PointsTransaction> SqlCardRepository::pointsHistory(int64_t cardId) const
+{
+    std::vector<PointsTransaction> history;
+    if (!isOpen())
+        return history;
+
+    QSqlQuery query(database);
+    if (!query.prepare(QLatin1String(sqlcardrepository::ListPointsHistorySql)))
+        return history;
+    query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+    if (!query.exec())
+        return history;
+
+    while (query.next()) {
+        PointsTransaction transaction;
+        if (sqlcardrepository::mapRowToPointsTransaction(query, &transaction))
+            history.push_back(transaction);
+    }
+    return history;
 }
 
 bool SqlCardRepository::migrateDatabase()
@@ -181,7 +318,7 @@ bool SqlCardRepository::migrateDatabase()
     }
 
     while (version < sqlcardrepository::SchemaVersion) {
-        if (version != 0) {
+        if (version != 0 && version != 1) {
             setError(QString::fromLatin1("No migration is available for this schema version"), 0);
             return false;
         }
@@ -189,15 +326,32 @@ bool SqlCardRepository::migrateDatabase()
             setError(database.lastError().text(), 0);
             return false;
         }
-        QSqlQuery createTable(database);
-        if (!createTable.exec(QLatin1String(sqlcardrepository::CreateCardsTableSql))) {
-            setError(createTable.lastError().text(), 0);
-            database.rollback();
-            return false;
+        if (version == 0) {
+            QSqlQuery createTable(database);
+            if (!createTable.exec(QLatin1String(sqlcardrepository::CreateCardsTableSql))) {
+                setError(createTable.lastError().text(), 0);
+                database.rollback();
+                return false;
+            }
+        } else {
+            QSqlQuery createTable(database);
+            if (!createTable.exec(
+                    QLatin1String(sqlcardrepository::CreatePointsTransactionsTableSql))) {
+                setError(createTable.lastError().text(), 0);
+                database.rollback();
+                return false;
+            }
+            QSqlQuery createIndex(database);
+            if (!createIndex.exec(
+                    QLatin1String(sqlcardrepository::CreatePointsTransactionsIndexSql))) {
+                setError(createIndex.lastError().text(), 0);
+                database.rollback();
+                return false;
+            }
         }
         QSqlQuery setVersion(database);
         const QString pragma = QString::fromLatin1("PRAGMA user_version = %1")
-                                   .arg(sqlcardrepository::SchemaVersion);
+                                   .arg(version + 1);
         if (!setVersion.exec(pragma)) {
             setError(setVersion.lastError().text(), 0);
             database.rollback();
