@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: MIT
+#include "CardController.h"
+
+#include "wallet/BarcodeFormat.h"
+#include "wallet/CardRepository.h"
+#include "wallet/CardValidator.h"
+#include "wallet/Clock.h"
+
+#include <QColor>
+#include <vector>
+
+namespace {
+
+QString fromStd(const std::string &s)
+{
+    return QString::fromUtf8(s.data(), static_cast<int>(s.size()));
+}
+
+std::string toStd(const QString &s)
+{
+    const QByteArray utf8 = s.trimmed().toUtf8();
+    return std::string(utf8.constData(), static_cast<size_t>(utf8.size()));
+}
+
+QString colorToHex(uint32_t argb)
+{
+    return QColor(static_cast<QRgb>(argb)).name(); // "#rrggbb"
+}
+
+uint32_t hexToColor(const QString &hex, uint32_t fallback)
+{
+    QColor color(hex);
+    if (!color.isValid())
+        return fallback;
+    return static_cast<uint32_t>(color.rgb()) | 0xFF000000u;
+}
+
+int64_t toId(const QVariant &value)
+{
+    bool ok = false;
+    const qlonglong id = value.toLongLong(&ok);
+    return ok ? static_cast<int64_t>(id) : 0;
+}
+
+} // namespace
+
+CardController::CardController(wallet::CardRepository *repository, const wallet::Clock &clock,
+                               QObject *parent)
+    : QObject(parent), m_repository(repository), m_clock(clock)
+{
+}
+
+QVariantList CardController::cards() const
+{
+    QVariantList result;
+    const std::vector<wallet::Card> all = m_repository->list(wallet::SortByName);
+    for (size_t i = 0; i < all.size(); ++i)
+        result.append(toVariant(all[i]));
+    return result;
+}
+
+QVariantMap CardController::card(const QVariant &id) const
+{
+    wallet::Card found;
+    if (!m_repository->get(toId(id), &found))
+        return QVariantMap();
+    return toVariant(found);
+}
+
+QString CardController::save(const QVariantMap &map)
+{
+    wallet::Card card = fromVariant(map);
+    if (card.id != 0) {
+        // Keep the fields the edit page does not show.
+        wallet::Card stored;
+        if (!m_repository->get(card.id, &stored))
+            return tr("This card no longer exists.");
+        stored.name = card.name;
+        stored.issuer = card.issuer;
+        stored.number = card.number;
+        stored.format = card.format;
+        stored.colorArgb = card.colorArgb;
+        stored.notes = card.notes;
+        stored.website = card.website;
+        if (map.contains("points"))
+            stored.points = card.points;
+        card = stored;
+    }
+    card.number = wallet::normalizeCardNumber(card.number, card.format);
+
+    const std::vector<wallet::ValidationError> errors = wallet::validateCard(card);
+    if (!errors.empty())
+        return fromStd(errors[0].message);
+
+    bool ok;
+    if (card.id == 0)
+        ok = m_repository->add(card) != 0;
+    else
+        ok = m_repository->update(card);
+    if (!ok)
+        return tr("The card could not be saved.");
+    Q_EMIT cardsChanged();
+    return QString();
+}
+
+bool CardController::remove(const QVariant &id)
+{
+    const bool ok = m_repository->remove(toId(id));
+    if (ok)
+        Q_EMIT cardsChanged();
+    return ok;
+}
+
+void CardController::markUsed(const QVariant &id)
+{
+    wallet::Card card;
+    if (!m_repository->get(toId(id), &card))
+        return;
+    card.useCount += 1;
+    m_repository->update(card);
+}
+
+QStringList CardController::formatKeys() const
+{
+    QStringList keys;
+    keys << "ean13" << "ean8" << "upca" << "code128" << "code39" << "qr" << "none";
+    return keys;
+}
+
+QString CardController::formatLabel(const QString &key) const
+{
+    if (key == "ean13")   return "EAN-13";
+    if (key == "ean8")    return "EAN-8";
+    if (key == "upca")    return "UPC-A";
+    if (key == "code128") return "Code 128";
+    if (key == "code39")  return "Code 39";
+    if (key == "qr")      return "QR code";
+    if (key == "none")    return tr("No barcode (number only)");
+    return key;
+}
+
+QVariantMap CardController::toVariant(const wallet::Card &card)
+{
+    QVariantMap map;
+    map["id"] = static_cast<qlonglong>(card.id);
+    map["name"] = fromStd(card.name);
+    map["issuer"] = fromStd(card.issuer);
+    map["number"] = fromStd(card.number);
+    map["format"] = fromStd(wallet::barcodeFormatToString(card.format));
+    map["colorHex"] = colorToHex(card.colorArgb);
+    map["points"] = static_cast<qlonglong>(card.points);
+    map["notes"] = fromStd(card.notes);
+    map["website"] = fromStd(card.website);
+    map["useCount"] = card.useCount;
+    return map;
+}
+
+wallet::Card CardController::fromVariant(const QVariantMap &map)
+{
+    wallet::Card card;
+    card.id = toId(map.value("id"));
+    card.name = toStd(map.value("name").toString());
+    card.issuer = toStd(map.value("issuer").toString());
+    card.number = toStd(map.value("number").toString());
+    card.format = wallet::barcodeFormatFromString(toStd(map.value("format").toString()));
+    card.colorArgb = hexToColor(map.value("colorHex").toString(), card.colorArgb);
+    card.points = static_cast<int64_t>(map.value("points").toLongLong());
+    card.notes = toStd(map.value("notes").toString());
+    card.website = toStd(map.value("website").toString());
+    return card;
+}

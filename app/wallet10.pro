@@ -17,6 +17,7 @@ APP_NAME = wallet10
 
 CONFIG += qt warn_on cascades10
 QMAKE_CXXFLAGS += -std=gnu++11
+LIBS += -lbbsystem
 
 include(config.pri)
 include(../core/core.pri)
