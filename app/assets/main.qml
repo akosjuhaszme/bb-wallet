@@ -15,6 +15,7 @@
 // Modified for Wallet10 (MIT for the changes).
 import bb.cascades 1.4
 import bb.system 1.2
+import bb.cascades.pickers 1.0
 
 NavigationPane {
     id: nav
@@ -133,6 +134,22 @@ NavigationPane {
                 onTriggered: {
                     nav.openEditor(0, true);
                 }
+            },
+            ActionItem {
+                title: qsTr("Back up cards")
+                ActionBar.placement: ActionBarPlacement.InOverflow
+                onTriggered: {
+                    var result = _cards.exportBackup();
+                    toast.body = result.message;
+                    toast.show();
+                }
+            },
+            ActionItem {
+                title: qsTr("Restore / import")
+                ActionBar.placement: ActionBarPlacement.InOverflow
+                onTriggered: {
+                    importPicker.open();
+                }
             }
         ]
 
@@ -148,6 +165,23 @@ NavigationPane {
             ComponentDefinition {
                 id: cardPageDefinition
                 source: "asset:///CardPage.qml"
+            },
+            SystemToast {
+                id: toast
+            },
+            FilePicker {
+                id: importPicker
+                title: qsTr("Wallet10 backup (.json) or Catima export (.csv)")
+                type: FileType.Other
+                mode: FilePickerMode.Picker
+                filter: ["*.json", "*.csv"]
+                onFileSelected: {
+                    if (selectedFiles.length == 0)
+                        return;
+                    var result = _cards.importFile(selectedFiles[0]);
+                    toast.body = result.message;
+                    toast.show();
+                }
             },
             SystemDialog {
                 id: deleteDialog

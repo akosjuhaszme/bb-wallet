@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: MIT
 #include "CardController.h"
 
+#include "wallet/Backup.h"
 #include "wallet/BarcodeFormat.h"
+#include "wallet/CatimaImporter.h"
 #include "wallet/CardRepository.h"
 #include "wallet/CardValidator.h"
 #include "wallet/Clock.h"
 
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <vector>
 
 namespace {
@@ -143,6 +149,113 @@ QString CardController::formatLabel(const QString &key) const
     if (key == "qr")      return "QR code";
     if (key == "none")    return tr("No barcode (number only)");
     return key;
+}
+
+QVariantMap CardController::exportBackup()
+{
+    QVariantMap result;
+    result["ok"] = false;
+
+    // BB10 apps see the shared storage as ./shared (needs access_shared).
+    QDir dir(QDir::currentPath() + "/shared/documents");
+    if (!dir.exists() && !QDir().mkpath(dir.absolutePath())) {
+        result["message"] = tr("The Documents folder is not accessible.");
+        return result;
+    }
+
+    const std::vector<wallet::Card> all = m_repository->list(wallet::SortByName);
+    const std::string json = wallet::writeBackup(all, m_clock.nowUnixSeconds());
+
+    const QString name = QString("Wallet10-backup-%1.json")
+        .arg(QDateTime::currentDateTime().toString("yyyyMMdd-HHmm"));
+    const QString path = dir.absoluteFilePath(name);
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        result["message"] = tr("Could not write %1.").arg(path);
+        return result;
+    }
+    const qint64 written = file.write(json.data(), static_cast<qint64>(json.size()));
+    file.close();
+    if (written != static_cast<qint64>(json.size())) {
+        result["message"] = tr("Could not write %1.").arg(path);
+        return result;
+    }
+
+    result["ok"] = true;
+    result["path"] = path;
+    result["message"] = tr("%n card(s) saved to Documents/%1", "", static_cast<int>(all.size())).arg(name);
+    return result;
+}
+
+QVariantMap CardController::importFile(const QString &path)
+{
+    QVariantMap result;
+    result["ok"] = false;
+
+    QString localPath = path;
+    if (localPath.startsWith("file://"))
+        localPath = localPath.mid(7);
+    QFile file(localPath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        result["message"] = tr("Could not open %1.").arg(QFileInfo(localPath).fileName());
+        return result;
+    }
+    const QByteArray bytes = file.readAll();
+    file.close();
+    const std::string content(bytes.constData(), static_cast<size_t>(bytes.size()));
+
+    std::vector<wallet::Card> incoming;
+    size_t warnings = 0;
+    if (localPath.endsWith(".csv", Qt::CaseInsensitive)) {
+        const wallet::CatimaImportResult imported = wallet::importCatimaCsv(content);
+        incoming = imported.cards;
+        warnings = imported.warnings.size();
+    } else {
+        const wallet::BackupReadResult backup = wallet::readBackup(content);
+        if (!backup.ok) {
+            result["message"] = tr("Not a Wallet10 backup: %1").arg(fromStd(backup.error));
+            return result;
+        }
+        incoming = backup.cards;
+        warnings = backup.warnings.size();
+    }
+
+    const std::vector<wallet::Card> existing = m_repository->list(wallet::SortByName);
+    int added = 0;
+    int skipped = 0;
+    int invalid = 0;
+    for (size_t i = 0; i < incoming.size(); ++i) {
+        wallet::Card card = incoming[i];
+        card.id = 0;
+        bool duplicate = false;
+        for (size_t j = 0; j < existing.size() && !duplicate; ++j)
+            duplicate = existing[j].number == card.number && existing[j].format == card.format;
+        if (duplicate) {
+            ++skipped;
+            continue;
+        }
+        if (!wallet::validateCard(card).empty()) {
+            ++invalid;
+            continue;
+        }
+        if (m_repository->add(card) != 0)
+            ++added;
+        else
+            ++invalid;
+    }
+    if (added > 0)
+        Q_EMIT cardsChanged();
+
+    QString message = tr("%n card(s) imported", "", added);
+    if (skipped > 0)
+        message += ", " + tr("%n already present", "", skipped);
+    if (invalid > 0)
+        message += ", " + tr("%n could not be imported", "", invalid);
+    if (warnings > 0)
+        message += ", " + tr("%n warning(s)", "", static_cast<int>(warnings));
+    result["ok"] = true;
+    result["message"] = message + ".";
+    return result;
 }
 
 QVariantMap CardController::toVariant(const wallet::Card &card)

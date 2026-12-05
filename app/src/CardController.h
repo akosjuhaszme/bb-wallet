@@ -38,6 +38,14 @@ public:
     Q_INVOKABLE QStringList formatKeys() const;
     Q_INVOKABLE QString formatLabel(const QString &key) const;
 
+    // Writes all cards to a JSON backup in the shared Documents folder.
+    // Returns { ok: bool, message: QString, path: QString }.
+    Q_INVOKABLE QVariantMap exportBackup();
+    // Imports a Wallet10 JSON backup or a Catima CSV export (by extension).
+    // Cards already present (same number and barcode type) are skipped.
+    // Returns { ok: bool, message: QString }.
+    Q_INVOKABLE QVariantMap importFile(const QString &path);
+
     static QVariantMap toVariant(const wallet::Card &card);
     static wallet::Card fromVariant(const QVariantMap &map);
 
