@@ -15,6 +15,7 @@
 // Modified for Wallet10 (MIT for the changes).
 #include "applicationui.h"
 
+#include "BarcodeImage.h"
 #include "CardController.h"
 #include "SqlCardRepository.h"
 #include "wallet/InMemoryCardRepository.h"
@@ -46,6 +47,7 @@ ApplicationUI::ApplicationUI(QObject *parent) :
 
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
     qml->setContextProperty("_cards", m_cards);
+    qml->setContextProperty("_barcodes", new BarcodeImage(this));
     if (!qml->hasErrors()) {
         AbstractPane *root = qml->createRootObject<AbstractPane>();
         if (root) {

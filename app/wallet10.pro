@@ -22,3 +22,11 @@ LIBS += -lbbsystem
 
 include(config.pri)
 include(../core/core.pri)
+
+LIBS += -lbb
+
+SOURCES += \
+    $$PWD/src/BarcodeImage.cpp
+
+HEADERS += \
+    $$PWD/src/BarcodeImage.h
