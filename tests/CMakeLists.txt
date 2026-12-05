@@ -2,6 +2,7 @@ add_executable(wallet_tests
     main.cpp
     test_barcodeformat.cpp
     test_barcodematrix.cpp
+    test_inmemory_repository.cpp
     test_code39.cpp
     test_code128.cpp
 )

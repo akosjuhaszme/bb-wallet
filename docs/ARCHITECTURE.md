@@ -48,7 +48,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Language level:** C++11 as supported by GCC 4.8. No `std::make_unique`, no `<regex>` (broken in GCC 4.8), no `std::optional`, no exceptions crossing module boundaries (return a status/result instead).
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
-- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `addTransaction`, `transactions`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
+- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation. Points transactions are added in M2.
 - **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
 
 ## App module (BB10)
