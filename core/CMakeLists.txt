@@ -7,6 +7,13 @@ add_library(wallet_core STATIC
     src/Code39Encoder.cpp
     src/Code128Encoder.cpp
     src/QrEncoder.cpp
-    ../third_party/qrcodegen/QrCode.cpp
+    ../third_party/qrcodegen/qrcodegen.c
 )
 target_include_directories(wallet_core PUBLIC include PRIVATE ../third_party/qrcodegen)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(wallet_core PRIVATE
+        "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>"
+        "$<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>"
+    )
+endif()

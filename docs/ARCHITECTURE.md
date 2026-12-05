@@ -30,7 +30,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 │  Domain:      Card, BarcodeFormat, PointsTransaction                          │
 │  Validation:  CardValidator (required fields, per-format checks, check digits)│
 │  Encoders:    Ean13Encoder/Ean8/UpcA, Code128Encoder, Code39Encoder,          │
-│               QrEncoder (vendored Nayuki qrcodegen)  → BarcodeMatrix          │
+│               QrEncoder (vendored Nayuki qrcodegen C library) → BarcodeMatrix │
 │  Ports:       CardRepository (interface) + InMemoryCardRepository (tests)     │
 │  Backup:      BackupWriter / BackupReader (versioned JSON)                    │
 └───────────────────────────────────────────────────────────────────────────────┘
@@ -45,7 +45,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 
 ## Core module
 
-- **Language level:** C++11 as supported by GCC 4.8. No `std::make_unique`, no `<regex>` (broken in GCC 4.8), no `std::optional`, no exceptions crossing module boundaries (return a status/result instead).
+- **Language level:** C++11 language features as supported by GCC 4.8, with standard-library facilities limited to C++03. No exceptions or RTTI; no `<array>`, `<unordered_map>`, `<unordered_set>`, smart pointers other than `std::auto_ptr`, `std::to_string`, `<thread>`, or `<regex>`.
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
 - **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation. Points transactions are added in M2.
@@ -94,7 +94,7 @@ CREATE TABLE transactions (            -- M2
 1. Development happens with Momentics 2.1.2 + API level 10.3.1.995 (the newest still available, see docs/DEV_SETUP.md) on a Windows PC, and `.bar` files are sideloaded to the rooted Passport in development mode. BerryCore / on-device builds are not used.
 2. Signing: debug tokens for development. Public releases need a signing setup that still works after BlackBerry shut down its signing servers – to be investigated in M4 (tracked as an issue).
 3. Cascades `BarcodeDetector` works on 10.3.3 for EAN/UPC/Code128/QR. To be verified on the device in M2.
-4. QR encoding uses the vendored Nayuki *QR Code generator* library (MIT), which compiles as C++11.
+4. QR encoding uses the vendored Nayuki *QR Code generator* C library (MIT, C99).
 5. English UI first, Hungarian translation (Qt `.ts`) in M3.
 
 ## Extensibility: wallet items
