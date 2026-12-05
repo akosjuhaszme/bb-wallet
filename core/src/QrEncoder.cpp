@@ -15,10 +15,17 @@ EncodeResult encodeQr(const std::string &utf8Data)
     try {
         std::vector<uint8_t> bytes;
         bytes.reserve(utf8Data.size());
-        for (std::string::const_iterator it = utf8Data.begin(); it != utf8Data.end(); ++it)
-            bytes.push_back(static_cast<uint8_t>(static_cast<unsigned char>(*it)));
+        bool hasNonAscii = false;
+        for (std::string::const_iterator it = utf8Data.begin(); it != utf8Data.end(); ++it) {
+            const uint8_t byte = static_cast<uint8_t>(static_cast<unsigned char>(*it));
+            bytes.push_back(byte);
+            if (byte > 0x7F)
+                hasNonAscii = true;
+        }
 
         std::vector<qrcodegen::QrSegment> segments;
+        if (hasNonAscii)
+            segments.push_back(qrcodegen::QrSegment::makeEci(26));
         segments.push_back(qrcodegen::QrSegment::makeBytes(bytes));
         const qrcodegen::QrCode qr = qrcodegen::QrCode::encodeSegments(
             segments, qrcodegen::QrCode::Ecc::MEDIUM, 1, 40, -1, false);
