@@ -68,6 +68,7 @@ See [docs/DEV_SETUP.md](docs/DEV_SETUP.md) and [app/README.md](app/README.md). Y
 - [Roadmap and milestones](docs/ROADMAP.md)
 - [Testing strategy](docs/TESTING.md)
 - [Developer setup (BB10 SDK)](docs/DEV_SETUP.md)
+- [Related projects and reuse](docs/RELATED_PROJECTS.md)
 - [Architecture decision records](docs/adr/)
 - [Contributing](CONTRIBUTING.md)
 

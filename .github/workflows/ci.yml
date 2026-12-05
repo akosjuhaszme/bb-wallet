@@ -34,7 +34,7 @@ jobs:
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq g++-4.8 >/dev/null
             g++-4.8 --version | head -1
             g++-4.8 -std=c++11 -Wall -Wextra -pedantic -Werror \
-                -Icore/include -Ithird_party/doctest \
-                core/src/*.cpp tests/*.cpp -o /tmp/wallet_tests
+                -Icore/include -Ithird_party/doctest -Ithird_party/qrcodegen \
+                core/src/*.cpp third_party/qrcodegen/*.cpp tests/*.cpp -o /tmp/wallet_tests
             /tmp/wallet_tests
           '
