@@ -5,5 +5,7 @@ add_library(wallet_core STATIC
     src/InMemoryCardRepository.cpp
     src/Code39Encoder.cpp
     src/Code128Encoder.cpp
+    src/QrEncoder.cpp
+    ../third_party/qrcodegen/QrCode.cpp
 )
-target_include_directories(wallet_core PUBLIC include)
+target_include_directories(wallet_core PUBLIC include PRIVATE ../third_party/qrcodegen)
