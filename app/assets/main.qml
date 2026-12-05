@@ -16,6 +16,15 @@
 import bb.cascades 1.4
 
 NavigationPane {
+    id: navigationPane
+
+    attachedObjects: [
+        ComponentDefinition {
+            id: barcodePage
+            source: "BarcodePage.qml"
+        }
+    ]
+
     Page {
         titleBar: TitleBar {
             title: qsTr("Cards")
@@ -35,6 +44,16 @@ NavigationPane {
             ActionItem {
                 title: qsTr("Add card")
                 ActionBar.placement: ActionBarPlacement.OnBar
+            },
+            ActionItem {
+                title: qsTr("Show sample barcode")
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: {
+                    var page = barcodePage.createObject()
+                    page.format = "ean13"
+                    page.number = "5901234123457"
+                    navigationPane.push(page)
+                }
             }
         ]
     }

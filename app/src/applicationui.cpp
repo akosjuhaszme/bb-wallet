@@ -14,6 +14,7 @@
  */
 
 #include "applicationui.h"
+#include "BarcodeImage.h"
 
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Application>
@@ -24,8 +25,10 @@ using namespace bb::cascades;
 ApplicationUI::ApplicationUI(QObject *parent) :
     QObject(parent)
 {
+    BarcodeImage *barcodeImage = new BarcodeImage(this);
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
     if (!qml->hasErrors()) {
+        qml->setContextProperty("barcodeImageProvider", barcodeImage);
         AbstractPane *root = qml->createRootObject<AbstractPane>();
         if (root) {
             Application::instance()->setScene(root);

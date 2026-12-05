@@ -20,3 +20,9 @@ QMAKE_CXXFLAGS += -std=gnu++11
 
 include(config.pri)
 include(../core/core.pri)
+
+SOURCES += \
+    $$PWD/src/BarcodeImage.cpp
+
+HEADERS += \
+    $$PWD/src/BarcodeImage.h

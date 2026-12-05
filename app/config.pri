@@ -43,6 +43,7 @@ simulator {
 OTHER_FILES += \
     $$quote($$BASEDIR/bar-descriptor.xml) \
     $$quote($$BASEDIR/assets/main.qml) \
+    $$quote($$BASEDIR/assets/BarcodePage.qml) \
     $$quote($$BASEDIR/assets/1440x1440/icon.png) \
     $$quote($$BASEDIR/assets/720x720/icon.png)
 
