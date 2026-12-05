@@ -19,11 +19,16 @@ public:
     virtual bool update(const Card &card);
     virtual bool remove(int64_t id);
     virtual int count() const;
+    virtual bool addPoints(int64_t cardId, int64_t delta, const std::string &note,
+                           PointsTransaction *out);
+    virtual std::vector<PointsTransaction> pointsHistory(int64_t cardId) const;
 
 private:
     const Clock &clock;
     int64_t nextId;
+    int64_t nextPointsTransactionId;
     std::vector<Card> cards;
+    std::vector<PointsTransaction> pointsTransactions;
 };
 
 } // namespace wallet
