@@ -1,0 +1,8 @@
+build/
+*.bar
+arm/
+x86/
+Device-*/
+Simulator-*/
+.metadata/
+*.user

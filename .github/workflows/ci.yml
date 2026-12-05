@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core-modern:
+    name: Core tests (modern GCC, C++11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  core-gcc48:
+    name: Core tests (GCC 4.8, like the BB10 NDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test with GCC 4.8
+        run: |
+          docker run --rm -v "$PWD":/src -w /src gcc:4.8 bash -c '
+            set -e
+            g++ --version | head -1
+            g++ -std=c++11 -Wall -Wextra -pedantic -Werror \
+                -Icore/include -Ithird_party/doctest \
+                core/src/*.cpp tests/*.cpp -o /tmp/loyalty_tests
+            /tmp/loyalty_tests
+          '

@@ -1,0 +1,66 @@
+name: Bug report / Hibabejelentés
+description: Something does not work as expected. / Valami nem úgy működik, ahogy kellene.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! English or Hungarian is fine. / Köszönjük! Írhatsz magyarul is.
+        Please do **not** post your real card numbers – replace digits with X if needed.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / Mi történt?
+      description: What did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Lépések
+      placeholder: |
+        1. Open the app
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Terület
+      options:
+        - Barcode does not scan at the till / A kassza nem olvassa be
+        - Camera scanning / Kamerás beolvasás
+        - Adding or editing cards / Kártya hozzáadása, szerkesztése
+        - Points / Pontok
+        - Backup and restore / Mentés és visszaállítás
+        - Layout or display / Megjelenés
+        - Crash / Összeomlás
+        - Other / Egyéb
+    validations:
+      required: true
+  - type: input
+    id: barcode-type
+    attributes:
+      label: Barcode type (if relevant) / Vonalkód típusa
+      placeholder: EAN-13, Code 128, QR, ...
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version / Eszköz és OS verzió
+      description: Settings → About
+      placeholder: Passport SQW100-4, 10.3.3.3216
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version / App verzió
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs / Képernyőkép, napló
+      description: Drag screenshots here. On BB10, screenshot = press Volume Up + Volume Down together.

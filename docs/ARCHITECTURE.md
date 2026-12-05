@@ -1,0 +1,101 @@
+# Architecture
+
+Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as ADRs in [`docs/adr/`](adr/).
+
+## Goals and constraints
+
+| | |
+|---|---|
+| Target | BlackBerry 10 OS 10.3.x, primarily the Passport (1440×1440, physical keyboard); must also work on Classic/Q10 (720×720) and Z10/Z30 (portrait). |
+| Toolchain | BlackBerry 10 Native SDK 10.3 (qcc / **GCC 4.8**, **Qt 4.8**, Cascades). No official updates since 2018 – see [ADR-0002](adr/0002-portable-cxx11-core.md). |
+| Privacy | All data stays on the device. No network access required; no analytics. |
+| Maintainability | Most logic must be testable without a BB10 device, so it can be built in CI and worked on by contributors (and coding agents) without the SDK. |
+
+## Overview (ports & adapters)
+
+```
+┌─────────────────────────── app/ (BB10 only, qmake) ───────────────────────────┐
+│  QML pages (Cascades)                                                         │
+│    CardListPage · CardDetailPage · BarcodePage · EditCardPage · ScanPage      │
+│                 ▲ properties / signals / Q_INVOKABLE                          │
+│  C++ glue (QObject)                                                           │
+│    ApplicationUI ─ CardListModel (bb::cascades::DataModel)                    │
+│                  ─ CardController (add/edit/delete, points)                   │
+│                  ─ BarcodeImageProvider (BarcodeMatrix → bb::ImageData)       │
+│  Adapters                                                                     │
+│    SqlCardRepository (QtSql / SQLite)  ·  Camera + BarcodeDetector (scanner)  │
+└───────────────────────────────┬───────────────────────────────────────────────┘
+                                │ uses (no Qt types cross this line)
+┌───────────────────────────────▼───── core/ (portable C++11, CMake + core.pri) ┐
+│  Domain:      Card, BarcodeFormat, PointsTransaction                          │
+│  Validation:  CardValidator (required fields, per-format checks, check digits)│
+│  Encoders:    Ean13Encoder/Ean8/UpcA, Code128Encoder, Code39Encoder,          │
+│               QrEncoder (vendored Nayuki qrcodegen)  → BarcodeMatrix          │
+│  Ports:       CardRepository (interface) + InMemoryCardRepository (tests)     │
+│  Backup:      BackupWriter / BackupReader (versioned JSON)                    │
+└───────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Why this split
+
+- The BB10 SDK can only be installed on a developer machine and is not available in CI. Keeping the core free of Qt and BB10 APIs means
+  barcode encoding, validation and the backup format – the parts where bugs silently produce an unscannable barcode or lost data –
+  are covered by fast unit tests on every pull request.
+- The same core sources are compiled into the app through `core/core.pri`, so there is exactly one implementation.
+
+## Core module
+
+- **Language level:** C++11 as supported by GCC 4.8. No `std::make_unique`, no `<regex>` (broken in GCC 4.8), no `std::optional`, no exceptions crossing module boundaries (return a status/result instead).
+- **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
+- **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
+- **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `addTransaction`, `transactions`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
+- **Backup format:** a single UTF-8 JSON file `{ "format": "bb-loyalty-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
+
+## App module (BB10)
+
+- **UI:** Cascades QML, `NavigationPane` root. Pages: card list (later grid), card detail, full-screen barcode, add/edit card, scan.
+- **Barcode display:** C++ renders a `BarcodeMatrix` into a `bb::ImageData` (white background, black modules, integer pixel scale, quiet zone) and hands it to an `ImageView`. Integer scaling keeps bar edges sharp, which matters for laser scanners.
+- **Scanning (M2):** `bb::cascades::multimedia::Camera` + `BarcodeDetector` (Cascades 10.2+). The detected format is mapped to `loyalty::BarcodeFormat`. Requires the `use_camera` permission in `bar-descriptor.xml`.
+- **Storage:** SQLite database in the app's `data/` directory via QtSql. Schema is versioned with `PRAGMA user_version` and migrated forward on start-up.
+- **Active Frame / invocation (later):** cover showing the most-used card; "Quick barcode" action.
+
+## Data model (SQLite, schema v1)
+
+```sql
+CREATE TABLE cards (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  issuer      TEXT NOT NULL DEFAULT '',
+  number      TEXT NOT NULL,
+  format      INTEGER NOT NULL,        -- loyalty::BarcodeFormat value
+  color_argb  INTEGER NOT NULL,
+  points      INTEGER NOT NULL DEFAULT 0,
+  website     TEXT NOT NULL DEFAULT '',
+  notes       TEXT NOT NULL DEFAULT '',
+  logo_path   TEXT,                    -- M3
+  photo_front TEXT, photo_back TEXT,   -- M3
+  sort_order  INTEGER NOT NULL DEFAULT 0,
+  use_count   INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE TABLE transactions (            -- M2
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  card_id    INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  delta      INTEGER NOT NULL,
+  note       TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+```
+
+## Assumptions (to be confirmed)
+
+1. Development happens with the official BB10 Native SDK 10.3.x on Akos's Windows PC (Momentics), and `.bar` files are sideloaded to the rooted Passport in development mode. BerryCore / on-device builds are not used.
+2. Signing: debug tokens for development. Public releases need a signing setup that still works after BlackBerry shut down its signing servers – to be investigated in M4 (tracked as an issue).
+3. Cascades `BarcodeDetector` works on 10.3.3 for EAN/UPC/Code128/QR. To be verified on the device in M2.
+4. QR encoding uses the vendored Nayuki *QR Code generator* library (MIT), which compiles as C++11.
+5. English UI first, Hungarian translation (Qt `.ts`) in M3.
+
+## Out of scope
+
+Magnetic stripe cards, NFC card emulation, cloud sync, accounts, in-app purchases (everything is free and open source).
