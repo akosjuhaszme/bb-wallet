@@ -1,5 +1,6 @@
 add_library(wallet_core STATIC
     src/BarcodeFormat.cpp
+    src/CardValidator.cpp
     src/Gs1.cpp
     src/EanEncoder.cpp
     src/InMemoryCardRepository.cpp
