@@ -7,6 +7,7 @@ add_executable(wallet_tests
     test_inmemory_repository.cpp
     test_code39.cpp
     test_code128.cpp
+    test_qr.cpp
     test_cardvalidator.cpp
 )
 target_include_directories(wallet_tests PRIVATE ${PROJECT_SOURCE_DIR}/third_party/doctest)
