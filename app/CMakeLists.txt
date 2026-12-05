@@ -39,6 +39,7 @@ target_include_directories(wallet10 PRIVATE
 
 target_link_libraries(wallet10 PRIVATE
     bbcascades
+    bb
     QtDeclarative
     QtScript
     QtSvg

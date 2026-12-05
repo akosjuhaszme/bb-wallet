@@ -21,6 +21,8 @@ QMAKE_CXXFLAGS += -std=gnu++11
 include(config.pri)
 include(../core/core.pri)
 
+LIBS += -lbb
+
 SOURCES += \
     $$PWD/src/BarcodeImage.cpp
 
