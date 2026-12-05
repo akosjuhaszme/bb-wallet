@@ -3,6 +3,6 @@
 INCLUDEPATH += $$PWD/include
 INCLUDEPATH += $$PWD/../third_party/qrcodegen
 HEADERS += $$files($$PWD/include/wallet/*.h)
-HEADERS += $$PWD/../third_party/qrcodegen/QrCode.hpp
+HEADERS += $$PWD/../third_party/qrcodegen/qrcodegen.h
 SOURCES += $$files($$PWD/src/*.cpp)
-SOURCES += $$PWD/../third_party/qrcodegen/QrCode.cpp
+SOURCES += $$PWD/../third_party/qrcodegen/qrcodegen.c

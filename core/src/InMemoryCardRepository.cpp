@@ -38,30 +38,26 @@ InMemoryCardRepository::InMemoryCardRepository(const Clock &clock)
 
 std::vector<Card> InMemoryCardRepository::list(CardSort sort) const
 {
-    try {
-        std::vector<Card> result(cards);
-        std::sort(result.begin(), result.end(), [sort](const Card &left, const Card &right) {
-            if (sort == SortByName) {
-                const int comparison = compareAsciiCaseInsensitive(left.name, right.name);
-                if (comparison != 0)
-                    return comparison < 0;
-            } else if (sort == SortByIssuer) {
-                const int comparison = compareAsciiCaseInsensitive(left.issuer, right.issuer);
-                if (comparison != 0)
-                    return comparison < 0;
-            } else if (sort == SortByMostUsed) {
-                if (left.useCount != right.useCount)
-                    return left.useCount > right.useCount;
-            } else {
-                if (left.sortOrder != right.sortOrder)
-                    return left.sortOrder < right.sortOrder;
-            }
-            return left.id < right.id;
-        });
-        return result;
-    } catch (...) {
-        return std::vector<Card>();
-    }
+    std::vector<Card> result(cards);
+    std::sort(result.begin(), result.end(), [sort](const Card &left, const Card &right) {
+        if (sort == SortByName) {
+            const int comparison = compareAsciiCaseInsensitive(left.name, right.name);
+            if (comparison != 0)
+                return comparison < 0;
+        } else if (sort == SortByIssuer) {
+            const int comparison = compareAsciiCaseInsensitive(left.issuer, right.issuer);
+            if (comparison != 0)
+                return comparison < 0;
+        } else if (sort == SortByMostUsed) {
+            if (left.useCount != right.useCount)
+                return left.useCount > right.useCount;
+        } else {
+            if (left.sortOrder != right.sortOrder)
+                return left.sortOrder < right.sortOrder;
+        }
+        return left.id < right.id;
+    });
+    return result;
 }
 
 bool InMemoryCardRepository::get(int64_t id, Card *out) const
@@ -71,12 +67,8 @@ bool InMemoryCardRepository::get(int64_t id, Card *out) const
 
     for (std::size_t i = 0; i < cards.size(); ++i) {
         if (cards[i].id == id) {
-            try {
-                *out = cards[i];
-                return true;
-            } catch (...) {
-                return false;
-            }
+            *out = cards[i];
+            return true;
         }
     }
     return false;
@@ -87,22 +79,18 @@ int64_t InMemoryCardRepository::add(const Card &card)
     if (nextId <= 0)
         return 0;
 
-    try {
-        Card storedCard(card);
-        storedCard.id = nextId;
-        storedCard.createdAt = clock.nowUnixSeconds();
-        storedCard.updatedAt = storedCard.createdAt;
-        cards.push_back(storedCard);
+    Card storedCard(card);
+    storedCard.id = nextId;
+    storedCard.createdAt = clock.nowUnixSeconds();
+    storedCard.updatedAt = storedCard.createdAt;
+    cards.push_back(storedCard);
 
-        const int64_t addedId = nextId;
-        if (nextId == std::numeric_limits<int64_t>::max())
-            nextId = 0;
-        else
-            ++nextId;
-        return addedId;
-    } catch (...) {
-        return 0;
-    }
+    const int64_t addedId = nextId;
+    if (nextId == std::numeric_limits<int64_t>::max())
+        nextId = 0;
+    else
+        ++nextId;
+    return addedId;
 }
 
 bool InMemoryCardRepository::update(const Card &card)
@@ -112,15 +100,11 @@ bool InMemoryCardRepository::update(const Card &card)
 
     for (std::size_t i = 0; i < cards.size(); ++i) {
         if (cards[i].id == card.id) {
-            try {
-                Card updatedCard(card);
-                updatedCard.createdAt = cards[i].createdAt;
-                updatedCard.updatedAt = clock.nowUnixSeconds();
-                cards[i] = updatedCard;
-                return true;
-            } catch (...) {
-                return false;
-            }
+            Card updatedCard(card);
+            updatedCard.createdAt = cards[i].createdAt;
+            updatedCard.updatedAt = clock.nowUnixSeconds();
+            cards[i] = updatedCard;
+            return true;
         }
     }
     return false;

@@ -1,6 +1,6 @@
 #include "doctest.h"
 #include "wallet/QrEncoder.h"
-#include "../third_party/qrcodegen/QrCode.hpp"
+#include "../third_party/qrcodegen/qrcodegen.h"
 
 #include <string>
 #include <vector>
@@ -26,14 +26,22 @@ void checkFinderPattern(const BarcodeMatrix &matrix, int startX, int startY)
     }
 }
 
-void checkMatchesQrCode(const BarcodeMatrix &matrix, const qrcodegen::QrCode &qr)
+void checkMatchesQrCode(const BarcodeMatrix &matrix,
+                        const struct qrcodegen_Segment segments[], size_t segmentCount)
 {
-    REQUIRE(matrix.width == qr.getSize());
-    REQUIRE(matrix.height == qr.getSize());
+    uint8_t tempBuffer[qrcodegen_BUFFER_LEN_MAX];
+    uint8_t qr[qrcodegen_BUFFER_LEN_MAX];
+    REQUIRE(qrcodegen_encodeSegmentsAdvanced(
+        segments, segmentCount, qrcodegen_Ecc_MEDIUM, 1, 40,
+        qrcodegen_Mask_AUTO, false, tempBuffer, qr));
+
+    const int size = qrcodegen_getSize(qr);
+    REQUIRE(matrix.width == size);
+    REQUIRE(matrix.height == size);
     bool matches = true;
-    for (int y = 0; y < qr.getSize(); ++y) {
-        for (int x = 0; x < qr.getSize(); ++x) {
-            if (matrix.at(x, y) != qr.getModule(x, y))
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) {
+            if (matrix.at(x, y) != qrcodegen_getModule(qr, x, y))
                 matches = false;
         }
     }
@@ -62,11 +70,11 @@ TEST_CASE("QR encodes HELLO with version one dimensions and finder patterns")
     checkFinderPattern(result.matrix, 14, 0);
     checkFinderPattern(result.matrix, 0, 14);
 
-    std::vector<qrcodegen::QrSegment> segments;
-    segments.push_back(qrcodegen::QrSegment::makeBytes(toBytes("HELLO")));
-    const qrcodegen::QrCode expected = qrcodegen::QrCode::encodeSegments(
-        segments, qrcodegen::QrCode::Ecc::MEDIUM, 1, 40, -1, false);
-    checkMatchesQrCode(result.matrix, expected);
+    const std::vector<uint8_t> bytes = toBytes("HELLO");
+    uint8_t byteBuffer[5];
+    const struct qrcodegen_Segment segment =
+        qrcodegen_makeBytes(&bytes[0], bytes.size(), byteBuffer);
+    checkMatchesQrCode(result.matrix, &segment, 1);
 }
 
 TEST_CASE("QR prefixes non-ASCII UTF-8 data with the UTF-8 ECI segment")
@@ -75,17 +83,25 @@ TEST_CASE("QR prefixes non-ASCII UTF-8 data with the UTF-8 ECI segment")
     const EncodeResult result = encodeQr(text);
     REQUIRE(result.ok);
 
-    std::vector<qrcodegen::QrSegment> segments;
-    segments.push_back(qrcodegen::QrSegment::makeEci(26));
-    segments.push_back(qrcodegen::QrSegment::makeBytes(toBytes(text)));
-    const qrcodegen::QrCode expected = qrcodegen::QrCode::encodeSegments(
-        segments, qrcodegen::QrCode::Ecc::MEDIUM, 1, 40, -1, false);
-    checkMatchesQrCode(result.matrix, expected);
+    const std::vector<uint8_t> bytes = toBytes(text);
+    uint8_t eciBuffer[3];
+    std::vector<uint8_t> byteBuffer(bytes.size());
+    struct qrcodegen_Segment segments[2];
+    segments[0] = qrcodegen_makeEci(26, eciBuffer);
+    segments[1] = qrcodegen_makeBytes(&bytes[0], bytes.size(), &byteBuffer[0]);
+    checkMatchesQrCode(result.matrix, segments, 2);
 }
 
 TEST_CASE("QR rejects data that exceeds the maximum symbol size")
 {
     const EncodeResult result = encodeQr(std::string(3000, 'A'));
+    CHECK_FALSE(result.ok);
+    CHECK_FALSE(result.error.empty());
+}
+
+TEST_CASE("QR rejects data that exceeds the segment buffer limit")
+{
+    const EncodeResult result = encodeQr(std::string(5000, 'A'));
     CHECK_FALSE(result.ok);
     CHECK_FALSE(result.error.empty());
 }
