@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-#ifndef LOYALTY_CARD_H
-#define LOYALTY_CARD_H
+#ifndef WALLET_CARD_H
+#define WALLET_CARD_H
 
-#include "loyalty/BarcodeFormat.h"
+#include "wallet/BarcodeFormat.h"
 
 #include <stdint.h>
 #include <string>
 
-namespace loyalty {
+namespace wallet {
 
 // A single loyalty card. Plain value type; persistence lives behind CardRepository.
 // Strings are UTF-8.
@@ -27,6 +27,6 @@ struct Card {
     int64_t     updatedAt;   // unix seconds
 };
 
-} // namespace loyalty
+} // namespace wallet
 
-#endif // LOYALTY_CARD_H
+#endif // WALLET_CARD_H

@@ -1,4 +1,4 @@
-add_library(loyalty_core STATIC
+add_library(wallet_core STATIC
     src/BarcodeFormat.cpp
 )
-target_include_directories(loyalty_core PUBLIC include)
+target_include_directories(wallet_core PUBLIC include)

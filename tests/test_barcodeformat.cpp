@@ -1,7 +1,7 @@
 #include "doctest.h"
-#include "loyalty/BarcodeFormat.h"
+#include "wallet/BarcodeFormat.h"
 
-using namespace loyalty;
+using namespace wallet;
 
 TEST_CASE("barcode format names round-trip")
 {

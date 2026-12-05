@@ -1,7 +1,7 @@
 #include "doctest.h"
-#include "loyalty/BarcodeMatrix.h"
+#include "wallet/BarcodeMatrix.h"
 
-using namespace loyalty;
+using namespace wallet;
 
 TEST_CASE("BarcodeMatrix validity and bit rendering")
 {

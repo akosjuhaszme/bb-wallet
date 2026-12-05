@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-#ifndef LOYALTY_BARCODEFORMAT_H
-#define LOYALTY_BARCODEFORMAT_H
+#ifndef WALLET_BARCODEFORMAT_H
+#define WALLET_BARCODEFORMAT_H
 
 #include <string>
 
-namespace loyalty {
+namespace wallet {
 
 // Barcode symbologies a loyalty card can be stored and displayed as.
 // Keep the numeric values stable: they are persisted in the database and in backups.
@@ -25,6 +25,6 @@ std::string barcodeFormatToString(BarcodeFormat format);
 // Inverse of barcodeFormatToString. Returns BarcodeUnknown for unknown input.
 BarcodeFormat barcodeFormatFromString(const std::string &name);
 
-} // namespace loyalty
+} // namespace wallet
 
-#endif // LOYALTY_BARCODEFORMAT_H
+#endif // WALLET_BARCODEFORMAT_H

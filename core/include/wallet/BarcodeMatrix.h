@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-#ifndef LOYALTY_BARCODEMATRIX_H
-#define LOYALTY_BARCODEMATRIX_H
+#ifndef WALLET_BARCODEMATRIX_H
+#define WALLET_BARCODEMATRIX_H
 
 #include <string>
 #include <vector>
 
-namespace loyalty {
+namespace wallet {
 
 // Output of every barcode encoder: a grid of modules (true = dark / bar).
 // 1-D barcodes have height 1 and one entry per module (narrowest bar width).
@@ -41,6 +41,6 @@ inline std::string rowToBits(const BarcodeMatrix &m, int y = 0)
     return s;
 }
 
-} // namespace loyalty
+} // namespace wallet
 
-#endif // LOYALTY_BARCODEMATRIX_H
+#endif // WALLET_BARCODEMATRIX_H

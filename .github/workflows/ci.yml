@@ -35,6 +35,6 @@ jobs:
             g++-4.8 --version | head -1
             g++-4.8 -std=c++11 -Wall -Wextra -pedantic -Werror \
                 -Icore/include -Ithird_party/doctest \
-                core/src/*.cpp tests/*.cpp -o /tmp/loyalty_tests
-            /tmp/loyalty_tests
+                core/src/*.cpp tests/*.cpp -o /tmp/wallet_tests
+            /tmp/wallet_tests
           '

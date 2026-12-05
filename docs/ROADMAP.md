@@ -34,3 +34,12 @@ Custom colours and accent colour, logo and photos (front/back) per card, grid vi
 ## M4 – Data safety and distribution
 
 Backup / restore (versioned JSON, see architecture), import from CSV, release signing and distribution research (e.g. community app stores), optional community-maintained preset programs per region (HU first).
+
+## M5 – Documents (encrypted)
+
+Store copies of personal documents (ID card, driving licence, passport, health insurance card): front/back photos and key fields (number, expiry, issuing country), with expiry reminders.
+Because this is sensitive personal data, M5 starts with a security design (ADR) and requires:
+- App lock (password / PIN) before documents are shown; auto-lock on minimise and timeout.
+- Encryption at rest for document fields and photos (key derived from the password, e.g. PBKDF2-HMAC-SHA256 + AES-256-GCM via a vetted library – no home-made crypto).
+- Documents excluded from unencrypted backups; screenshots discouraged in the UI.
+- Clear disclaimer: a copy is not a legal replacement of the document.

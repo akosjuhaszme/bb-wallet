@@ -1,7 +1,10 @@
-# BB Loyalty
+# Wallet10
 
-**Open-source loyalty card wallet for BlackBerry 10** (Passport, Classic, Q10, Z30, ...).
-Keep every rewards card on your phone: scan the barcode once, show it at the till, track your points.
+**Open-source card wallet for BlackBerry 10** (Passport, Classic, Q10, Z30, ...).
+Keep every loyalty card on your phone: scan the barcode once, show it at the till, track your points.
+Later also: encrypted copies of your ID documents.
+
+*Not related to the discontinued BlackBerry Wallet app.*
 
 > Bug reports and ideas are welcome in English (Hungarian is fine too) via [Issues](../../issues/new/choose).
 
@@ -24,6 +27,7 @@ Later milestones:
 - List and grid view, sorting, quick-barcode action and Active Frame
 - Backup / restore to a file
 - Optional preset programs per region (community maintained)
+- Copies of ID documents (ID card, driving licence, passport, insurance card): photos and key fields, encrypted and behind an app lock
 
 Magnetic-stripe-only cards cannot be supported – there is no way to emulate a stripe from a phone.
 
@@ -72,7 +76,7 @@ Use [Issues → New issue](../../issues/new/choose) and pick the bug report temp
 
 ## Credits
 
-Inspired by the BlackBerry 10 era loyalty card apps. BB Loyalty is an independent project with its own code and design;
+Inspired by the BlackBerry 10 era loyalty card apps. Wallet10 is an independent project with its own code and design;
 it is not affiliated with any app, retailer or loyalty program. Program names and logos belong to their owners.
 
 ## License

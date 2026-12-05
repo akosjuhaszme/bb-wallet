@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-#include "loyalty/BarcodeFormat.h"
+#include "wallet/BarcodeFormat.h"
 
-namespace loyalty {
+namespace wallet {
 
 namespace {
 struct FormatName { BarcodeFormat format; const char *name; };
@@ -35,4 +35,4 @@ BarcodeFormat barcodeFormatFromString(const std::string &name)
     return BarcodeUnknown;
 }
 
-} // namespace loyalty
+} // namespace wallet

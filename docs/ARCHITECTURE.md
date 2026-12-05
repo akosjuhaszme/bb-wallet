@@ -49,13 +49,13 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
 - **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `addTransaction`, `transactions`). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
-- **Backup format:** a single UTF-8 JSON file `{ "format": "bb-loyalty-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
+- **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
 
 ## App module (BB10)
 
 - **UI:** Cascades QML, `NavigationPane` root. Pages: card list (later grid), card detail, full-screen barcode, add/edit card, scan.
 - **Barcode display:** C++ renders a `BarcodeMatrix` into a `bb::ImageData` (white background, black modules, integer pixel scale, quiet zone) and hands it to an `ImageView`. Integer scaling keeps bar edges sharp, which matters for laser scanners.
-- **Scanning (M2):** `bb::cascades::multimedia::Camera` + `BarcodeDetector` (Cascades 10.2+). The detected format is mapped to `loyalty::BarcodeFormat`. Requires the `use_camera` permission in `bar-descriptor.xml`.
+- **Scanning (M2):** `bb::cascades::multimedia::Camera` + `BarcodeDetector` (Cascades 10.2+). The detected format is mapped to `wallet::BarcodeFormat`. Requires the `use_camera` permission in `bar-descriptor.xml`.
 - **Storage:** SQLite database in the app's `data/` directory via QtSql. Schema is versioned with `PRAGMA user_version` and migrated forward on start-up.
 - **Active Frame / invocation (later):** cover showing the most-used card; "Quick barcode" action.
 
@@ -64,10 +64,11 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 ```sql
 CREATE TABLE cards (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind        INTEGER NOT NULL DEFAULT 1, -- 1 = loyalty card
   name        TEXT NOT NULL,
   issuer      TEXT NOT NULL DEFAULT '',
   number      TEXT NOT NULL,
-  format      INTEGER NOT NULL,        -- loyalty::BarcodeFormat value
+  format      INTEGER NOT NULL,        -- wallet::BarcodeFormat value
   color_argb  INTEGER NOT NULL,
   points      INTEGER NOT NULL DEFAULT 0,
   website     TEXT NOT NULL DEFAULT '',
@@ -96,6 +97,17 @@ CREATE TABLE transactions (            -- M2
 4. QR encoding uses the vendored Nayuki *QR Code generator* library (MIT), which compiles as C++11.
 5. English UI first, Hungarian translation (Qt `.ts`) in M3.
 
+## Extensibility: wallet items
+
+The app is a general wallet. M1–M4 only implement **loyalty cards**, but the model keeps a `kind` column so more item kinds can be added without a migration of existing data:
+
+| kind | Item | Milestone |
+|---|---|---|
+| 1 | Loyalty card (barcode) | M1 |
+| 2 | Identity document copy (encrypted) | M5 |
+
+Documents get their own table (`documents`) with encrypted columns and photos stored as encrypted files; they share list/grid UI with cards but never the unencrypted code paths. Details will be decided in an ADR at the start of M5.
+
 ## Out of scope
 
-Magnetic stripe cards, NFC card emulation, cloud sync, accounts, in-app purchases (everything is free and open source).
+Magnetic stripe cards, NFC card emulation, payment cards, cloud sync, accounts, in-app purchases (everything is free and open source).
