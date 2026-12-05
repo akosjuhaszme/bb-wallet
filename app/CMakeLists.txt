@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# CMake build of the BB10 app with the community Docker toolchain
+# (ghcr.io/xiazy/blackberry10-toolchain: Clang + Qt 4.8.6 / Cascades, packs unsigned dev .bar).
+# Used by CI; Momentics users keep using wallet10.pro. Keep the source lists of both in sync.
+cmake_minimum_required(VERSION 3.20)
+project(wallet10 LANGUAGES CXX)
+
+# Same language level as the BB10 NDK (GCC 4.8) so code stays buildable with Momentics.
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/arm/o.le-v7-g")
+
+include(BB10Qt4)
+
+set(WALLET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
+file(GLOB WALLET_CORE_SOURCES CONFIGURE_DEPENDS "${WALLET_ROOT}/core/src/*.cpp")
+
+qt4_wrap_cpp(MOC_SOURCES src/applicationui.h)
+
+add_executable(wallet10
+    src/main.cpp
+    src/applicationui.cpp
+    ${WALLET_CORE_SOURCES}
+    "${WALLET_ROOT}/third_party/qrcodegen/QrCode.cpp"
+    ${MOC_SOURCES}
+)
+
+target_include_directories(wallet10 PRIVATE
+    src
+    "${WALLET_ROOT}/core/include"
+    "${WALLET_ROOT}/third_party/qrcodegen"
+)
+
+target_link_libraries(wallet10 PRIVATE
+    bbcascades
+    QtDeclarative
+    QtScript
+    QtSvg
+    QtSql
+    sqlite3
+    z
+    QtXmlPatterns
+    QtGui
+    QtNetwork
+    socket
+    QtCore
+)
