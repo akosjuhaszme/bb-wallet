@@ -6,7 +6,6 @@
 #include "wallet/CardValidator.h"
 #include "wallet/Clock.h"
 
-#include <QColor>
 #include <vector>
 
 namespace {
@@ -24,15 +23,19 @@ std::string toStd(const QString &s)
 
 QString colorToHex(uint32_t argb)
 {
-    return QColor(static_cast<QRgb>(argb)).name(); // "#rrggbb"
+    return QString("#%1").arg(argb & 0xFFFFFFu, 6, 16, QChar('0'));
 }
 
 uint32_t hexToColor(const QString &hex, uint32_t fallback)
 {
-    QColor color(hex);
-    if (!color.isValid())
+    QString digits = hex.trimmed();
+    if (digits.startsWith('#'))
+        digits = digits.mid(1);
+    if (digits.length() != 6)
         return fallback;
-    return static_cast<uint32_t>(color.rgb()) | 0xFF000000u;
+    bool ok = false;
+    const uint rgb = digits.toUInt(&ok, 16);
+    return ok ? (static_cast<uint32_t>(rgb) | 0xFF000000u) : fallback;
 }
 
 int64_t toId(const QVariant &value)
