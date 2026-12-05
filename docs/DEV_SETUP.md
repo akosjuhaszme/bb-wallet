@@ -42,9 +42,19 @@ An alternative mirror is <https://archive.org/download/native-SDK-for-blackberry
 
 Debug tokens can no longer be requested from BlackBerry. Options known to the community (to be verified – see issue #12):
 
-- **Rooted device + patched Momentics plugins** that allow unsigned debugging: a `momentics-plugins.zip` circulates in the community
-  (replace the files in Momentics' `plugins` directory). It is an unofficial binary from a third-party site – back up the original `plugins`
-  folder and scan the archive before using it. This project does not redistribute it.
+- **Rooted device + patched Momentics plugins** (community `momentics-plugins.zip`, unofficial binaries – this project does not redistribute them):
+  1. Close Momentics and back up `C:\bbndk\plugins`.
+  2. Copy the four JARs into `C:\bbndk\plugins` (they replace the stock BlackBerry tools plugins). Known-good SHA-256:
+
+     | File | SHA-256 |
+     |---|---|
+     | `com.qnx.tools.bbt.core_3.5.0.v201502232117.jar` | `2940e1eb43d5f2e9bb9e55bd17cd9119dd6dbbc70ea92f438aa6bd4ece847495` |
+     | `com.qnx.tools.bbt.ui_3.2.0.v201502231658.jar` | `7cb8944c910d9ac9fc6e3c235473f862529c6fa3f5bb684d987f7b87b5be8288` |
+     | `com.qnx.tools.ide.bbt.target.ui_1.0.0.v201409121605.jar` | `64ee0302a87bd586b7f7a85b6edca3432bf70196ab62a602c72f3d57481c83d7` |
+     | `com.qnx.tools.ide.bbt.ui_1.0.0.v201502172226.jar` | `44694cb5c808a22763ad070fb33a57e045452716bc1f89f861b1b6e2bce75643` |
+
+  3. Restart Momentics and pair the device as usual; at the BlackBerry ID login step just click **Finish** (no account needed).
+  4. If it complains about missing debug symbols / API level mismatch (SDK 10.3.1 vs device 10.3.3): *Preferences → BlackBerry → Targets → Ignore API Level mismatch when launching an app*.
 - Command line deploy of a development-mode package with `blackberry-deploy` (from the host tools) to a device in Development Mode.
 
 Document what actually worked on the Passport (SQW100-4, OS 10.3.3.3216) in issue #12 and update this section.
