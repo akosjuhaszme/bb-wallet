@@ -91,6 +91,7 @@ NavigationPane {
                     if (data) {
                         _cards.markUsed(data.id);
                         var page = cardPageDefinition.createObject();
+                        page.navPane = nav;
                         page.cardId = data.id;
                         nav.push(page);
                     }

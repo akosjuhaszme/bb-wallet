@@ -7,6 +7,7 @@
 #include "wallet/CardRepository.h"
 #include "wallet/CardValidator.h"
 #include "wallet/Clock.h"
+#include "wallet/PointsTransaction.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -170,6 +171,38 @@ QString CardController::formatLabel(const QString &key) const
     if (key == "qr")      return "QR code";
     if (key == "none")    return tr("No barcode (number only)");
     return key;
+}
+
+QString CardController::addPoints(const QVariant &id, const QString &delta, const QString &note)
+{
+    QString text = delta.trimmed();
+    if (text.startsWith('+'))
+        text = text.mid(1);
+    bool ok = false;
+    const qlonglong value = text.toLongLong(&ok);
+    if (!ok || value == 0)
+        return tr("Enter a whole number, e.g. 50 or -20.");
+
+    wallet::PointsTransaction transaction;
+    if (!m_repository->addPoints(toId(id), static_cast<int64_t>(value), toStd(note), &transaction))
+        return tr("Not enough points for this.");
+    Q_EMIT cardsChanged();
+    return QString();
+}
+
+QVariantList CardController::pointsHistory(const QVariant &id) const
+{
+    QVariantList result;
+    const std::vector<wallet::PointsTransaction> history = m_repository->pointsHistory(toId(id));
+    for (size_t i = 0; i < history.size(); ++i) {
+        QVariantMap item;
+        item["delta"] = static_cast<qlonglong>(history[i].delta);
+        item["balanceAfter"] = static_cast<qlonglong>(history[i].balanceAfter);
+        item["createdAt"] = static_cast<double>(history[i].createdAt) * 1000.0;
+        item["note"] = fromStd(history[i].note);
+        result.append(item);
+    }
+    return result;
 }
 
 QVariantMap CardController::exportBackup()
