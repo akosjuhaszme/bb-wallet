@@ -1,6 +1,6 @@
 # BB10 app (Cascades)
 
-This minimal Cascades app targets the **BlackBerry 10 Native SDK 10.3.1** and compiles the shared core through
+This minimal Cascades app targets the **BlackBerry 10 Native SDK 10.3.1.995** and compiles the shared core through
 `../core/core.pri`.
 
 ## Command-line build and package
@@ -30,6 +30,7 @@ blackberry-nativepackager -package Wallet10.bar bar-descriptor.xml -devMode -deb
 ## References and verification
 
 - [BlackBerry Cascades Hello Cascades sample](https://github.com/blackberry/Cascades-Samples/tree/master/hellocascades) demonstrates the `Application`, `QmlDocument`, and `AbstractPane` startup pattern.
+- [BlackBerry Cascades Barcode Reader sample](https://github.com/blackberry/Cascades-Samples/tree/master/barcodereader) demonstrates the corresponding project and descriptor structure; this app omits its camera permission and multimedia library.
 - [Application](https://developer.blackberry.com/native/reference/cascades/bb__cascades__application.html), [QmlDocument](https://developer.blackberry.com/native/reference/cascades/bb__cascades__qmldocument.html), and [AbstractPane](https://developer.blackberry.com/native/reference/cascades/bb__cascades__abstractpane.html) API references document the C++ startup classes.
 - [NavigationPane](https://developer.blackberry.com/native/reference/cascades/bb__cascades__navigationpane.html), [Page](https://developer.blackberry.com/native/reference/cascades/bb__cascades__page.html), [TitleBar](https://developer.blackberry.com/native/reference/cascades/bb__cascades__titlebar.html), [Label](https://developer.blackberry.com/native/reference/cascades/bb__cascades__label.html), and [ActionItem](https://developer.blackberry.com/native/reference/cascades/bb__cascades__actionitem.html) API references cover the QML controls.
 
