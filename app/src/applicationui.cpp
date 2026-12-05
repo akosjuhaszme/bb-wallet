@@ -16,7 +16,10 @@
 #include "applicationui.h"
 
 #include "CardController.h"
+#include "SqlCardRepository.h"
 #include "wallet/InMemoryCardRepository.h"
+
+#include <QDebug>
 
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Application>
@@ -26,10 +29,19 @@ using namespace bb::cascades;
 
 ApplicationUI::ApplicationUI(QObject *parent) :
     QObject(parent),
-    // TODO(#26): switch to SqlCardRepository so cards survive a restart.
-    m_repository(new wallet::InMemoryCardRepository(m_clock)),
+    m_repository(0),
     m_cards(0)
 {
+    QString error;
+    wallet::SqlCardRepository *sql = new wallet::SqlCardRepository(&error);
+    if (sql->isOpen()) {
+        m_repository = sql;
+    } else {
+        // Keep the app usable (cards are lost on exit) rather than showing nothing.
+        qWarning() << "Wallet10: could not open the card database:" << error;
+        delete sql;
+        m_repository = new wallet::InMemoryCardRepository(m_clock);
+    }
     m_cards = new CardController(m_repository, m_clock, this);
 
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);

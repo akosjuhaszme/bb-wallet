@@ -26,6 +26,9 @@ add_executable(wallet10
     src/main.cpp
     src/applicationui.cpp
     src/CardController.cpp
+    src/SqlCardRepository.cpp
+    src/SqlCardRepository.h
+    src/SqlCardRepositoryMapping.h
     ${WALLET_CORE_SOURCES}
     "${WALLET_ROOT}/third_party/qrcodegen/qrcodegen.c"
     ${MOC_SOURCES}
