@@ -9,6 +9,7 @@ const FormatName kNames[] = {
     { BarcodeEan13,   "ean13" },
     { BarcodeEan8,    "ean8" },
     { BarcodeUpcA,    "upca" },
+    { BarcodeUpcE,    "upce" },
     { BarcodeCode128, "code128" },
     { BarcodeCode39,  "code39" },
     { BarcodeQr,      "qr" },

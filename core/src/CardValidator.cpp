@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "wallet/CardValidator.h"
 
+#include "wallet/EanEncoder.h"
 #include "wallet/Gs1.h"
 
 namespace wallet {
@@ -26,12 +27,13 @@ std::string trim(const std::string &value)
 
 bool isNumericFormat(BarcodeFormat format)
 {
-    return format == BarcodeEan13 || format == BarcodeEan8 || format == BarcodeUpcA;
+    return format == BarcodeEan13 || format == BarcodeEan8 ||
+        format == BarcodeUpcA || format == BarcodeUpcE;
 }
 
 bool isSupportedFormat(BarcodeFormat format)
 {
-    return format >= BarcodeEan13 && format <= BarcodeNone;
+    return (format >= BarcodeEan13 && format <= BarcodeNone) || format == BarcodeUpcE;
 }
 
 bool isDigits(const std::string &value)
@@ -75,6 +77,14 @@ bool validNumericNumber(const std::string &number, BarcodeFormat format)
 {
     if (!isDigits(number))
         return false;
+    if (format == BarcodeUpcE) {
+        if (number.size() == 6)
+            return true;
+        if (number.size() == 7)
+            return number[0] == '0' || number[0] == '1';
+        std::string upcA;
+        return upcEToUpcA(number, &upcA);
+    }
 
     std::size_t dataLength = 0;
     std::size_t fullLength = 0;
@@ -152,6 +162,7 @@ std::vector<ValidationError> validateCard(const Card &card)
         case BarcodeEan13:
         case BarcodeEan8:
         case BarcodeUpcA:
+        case BarcodeUpcE:
             valid = validNumericNumber(number, card.format);
             break;
         case BarcodeCode39:
