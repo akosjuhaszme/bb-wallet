@@ -16,9 +16,12 @@
 APP_NAME = wallet10
 
 CONFIG += qt warn_on cascades10
+CONFIG += lrelease
 QT += sql
 QMAKE_CXXFLAGS += -std=gnu++11
 LIBS += -lbbsystem -lbbcascadesmultimedia -lbbcascadespickers -lcamapi
+
+TRANSLATIONS += $$PWD/translations/wallet10_hu.ts
 
 include(config.pri)
 include(../core/core.pri)

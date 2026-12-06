@@ -60,6 +60,10 @@ jobs:
     container: ghcr.io/xiazy/blackberry10-toolchain@sha256:60ce49510a37ed92368cca010bbaabf97b12d209b9fab179e8491b266bb2578f
     steps:
       - uses: actions/checkout@v4
+      - name: Install Qt Linguist tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qttools5-dev-tools
       - name: Build and package unsigned dev .bar
         env:
           BB10_CONFIGURATION: Device-CMake
