@@ -31,6 +31,11 @@ public:
     virtual bool addPoints(int64_t cardId, int64_t delta, const std::string &note,
                            PointsTransaction *out) = 0;
     virtual std::vector<PointsTransaction> pointsHistory(int64_t cardId) const = 0;
+    // Restores history entries from a backup as they are (delta, balanceAfter,
+    // createdAt, note), newest first like pointsHistory() returns them. The card
+    // balance is not changed. Returns false (and adds nothing) for an unknown card.
+    virtual bool restorePointsHistory(int64_t cardId,
+                                      const std::vector<PointsTransaction> &newestFirst) = 0;
 };
 
 } // namespace wallet
