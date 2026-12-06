@@ -163,13 +163,13 @@ QStringList CardController::formatKeys() const
 QString CardController::formatLabel(const QString &key) const
 {
     if (key == "auto")    return tr("Automatic (from the number)");
-    if (key == "ean13")   return "EAN-13";
-    if (key == "ean8")    return "EAN-8";
-    if (key == "upca")    return "UPC-A";
-    if (key == "upce")    return "UPC-E";
-    if (key == "code128") return "Code 128";
-    if (key == "code39")  return "Code 39";
-    if (key == "qr")      return "QR code";
+    if (key == "ean13")   return tr("EAN-13");
+    if (key == "ean8")    return tr("EAN-8");
+    if (key == "upca")    return tr("UPC-A");
+    if (key == "upce")    return tr("UPC-E");
+    if (key == "code128") return tr("Code 128");
+    if (key == "code39")  return tr("Code 39");
+    if (key == "qr")      return tr("QR code");
     if (key == "none")    return tr("No barcode (number only)");
     return key;
 }

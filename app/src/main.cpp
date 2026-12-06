@@ -15,6 +15,9 @@
 
 #include "applicationui.h"
 
+#include <QLocale>
+#include <QTranslator>
+
 #include <bb/cascades/Application>
 
 using namespace bb::cascades;
@@ -25,6 +28,13 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     // Needed by the default QSettings() used for preferences.
     QCoreApplication::setOrganizationName("Wallet10");
     QCoreApplication::setApplicationName("Wallet10");
+    QTranslator translator;
+    const QString locale = QLocale().name();
+    const QString catalog = QString::fromLatin1("wallet10_%1").arg(locale);
+    if (translator.load(catalog, "app/native/translations")
+        || translator.load(QString::fromLatin1("wallet10_%1").arg(locale.left(2)),
+                           "app/native/translations"))
+        app.installTranslator(&translator);
     ApplicationUI mainApp;
     return Application::exec();
 }

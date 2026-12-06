@@ -23,13 +23,14 @@ Working now:
 - Barcode types: EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR, or "number only"
 - Sort by name, issuer or most used
 - Back up all cards to a JSON file in Documents and restore it; import a [Catima](https://catima.app/) CSV export
+- Hungarian UI when the phone language is Hungarian
 
 Planned:
 
 - Points balance and transaction history, optional prompt after each use
 - UPC-E
 - Custom colours, logos and photos of the physical card
-- Grid view, quick-barcode action and Active Frame, Hungarian translation
+- Grid view, quick-barcode action and Active Frame
 - Optional preset programs per region (community maintained)
 - Copies of ID documents (ID card, driving licence, passport, insurance card): photos and key fields, encrypted and behind an app lock
 
