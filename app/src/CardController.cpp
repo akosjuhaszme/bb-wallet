@@ -218,7 +218,11 @@ QVariantMap CardController::exportBackup()
     }
 
     const std::vector<wallet::Card> all = m_repository->list(wallet::SortByName);
-    const std::string json = wallet::writeBackup(all, m_clock.nowUnixSeconds());
+    std::vector<std::vector<wallet::PointsTransaction> > histories;
+    histories.reserve(all.size());
+    for (size_t i = 0; i < all.size(); ++i)
+        histories.push_back(m_repository->pointsHistory(all[i].id));
+    const std::string json = wallet::writeBackup(all, histories, m_clock.nowUnixSeconds());
 
     const QString name = QString("Wallet10-backup-%1.json")
         .arg(QDateTime::currentDateTime().toString("yyyyMMdd-HHmm"));
@@ -259,6 +263,7 @@ QVariantMap CardController::importFile(const QString &path)
     const std::string content(bytes.constData(), static_cast<size_t>(bytes.size()));
 
     std::vector<wallet::Card> incoming;
+    std::vector<std::vector<wallet::PointsTransaction> > histories;
     size_t warnings = 0;
     if (localPath.endsWith(".csv", Qt::CaseInsensitive)) {
         const wallet::CatimaImportResult imported = wallet::importCatimaCsv(content);
@@ -271,6 +276,7 @@ QVariantMap CardController::importFile(const QString &path)
             return result;
         }
         incoming = backup.cards;
+        histories = backup.pointsHistories;
         warnings = backup.warnings.size();
     }
 
@@ -278,6 +284,7 @@ QVariantMap CardController::importFile(const QString &path)
     int added = 0;
     int skipped = 0;
     int invalid = 0;
+    int historyFailed = 0;
     for (size_t i = 0; i < incoming.size(); ++i) {
         wallet::Card card = incoming[i];
         card.id = 0;
@@ -292,10 +299,15 @@ QVariantMap CardController::importFile(const QString &path)
             ++invalid;
             continue;
         }
-        if (m_repository->add(card) != 0)
-            ++added;
-        else
+        const int64_t newId = m_repository->add(card);
+        if (newId == 0) {
             ++invalid;
+            continue;
+        }
+        ++added;
+        if (i < histories.size() && !histories[i].empty()
+            && !m_repository->restorePointsHistory(newId, histories[i]))
+            ++historyFailed;
     }
     if (added > 0)
         Q_EMIT cardsChanged();
@@ -305,6 +317,8 @@ QVariantMap CardController::importFile(const QString &path)
         message += ", " + tr("%n already present", "", skipped);
     if (invalid > 0)
         message += ", " + tr("%n could not be imported", "", invalid);
+    if (historyFailed > 0)
+        message += ", " + tr("points history missing for %n card(s)", "", historyFailed);
     if (warnings > 0)
         message += ", " + tr("%n warning(s)", "", static_cast<int>(warnings));
     result["ok"] = true;

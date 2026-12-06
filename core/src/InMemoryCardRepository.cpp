@@ -185,4 +185,26 @@ std::vector<PointsTransaction> InMemoryCardRepository::pointsHistory(int64_t car
     return history;
 }
 
+bool InMemoryCardRepository::restorePointsHistory(int64_t cardId,
+                                                  const std::vector<PointsTransaction> &newestFirst)
+{
+    bool known = false;
+    for (std::size_t i = 0; i < cards.size() && !known; ++i)
+        known = cards[i].id == cardId;
+    if (!known)
+        return false;
+    if ((nextPointsTransactionId <= 0 && !newestFirst.empty()) ||
+        static_cast<uint64_t>(std::numeric_limits<int64_t>::max() - nextPointsTransactionId) <
+            static_cast<uint64_t>(newestFirst.size()))
+        return false;
+
+    for (std::size_t i = newestFirst.size(); i > 0; --i) {
+        PointsTransaction transaction = newestFirst[i - 1];
+        transaction.id = nextPointsTransactionId++;
+        transaction.cardId = cardId;
+        pointsTransactions.push_back(transaction);
+    }
+    return true;
+}
+
 } // namespace wallet

@@ -250,6 +250,63 @@ void runCardRepositoryContract(const Factory &factory)
         CHECK(repository->pointsHistory(cardId).empty());
     }
 
+    SUBCASE("restorePointsHistory keeps entries, order and balance")
+    {
+        FixedClock clock(500);
+        std::unique_ptr<CardRepository> repository(factory(clock));
+        CHECK(repository.get() != 0);
+        if (!repository.get())
+            return;
+
+        Card card;
+        card.points = 12;
+        const int64_t cardId = repository->add(card);
+
+        std::vector<PointsTransaction> newestFirst(2);
+        newestFirst[0].id = 77;
+        newestFirst[0].cardId = 99;
+        newestFirst[0].delta = -3;
+        newestFirst[0].balanceAfter = 12;
+        newestFirst[0].createdAt = 200;
+        newestFirst[0].note = "spent";
+        newestFirst[1].id = 78;
+        newestFirst[1].cardId = 99;
+        newestFirst[1].delta = 15;
+        newestFirst[1].balanceAfter = 15;
+        newestFirst[1].createdAt = 100;
+        newestFirst[1].note = "earned";
+
+        CHECK(repository->restorePointsHistory(cardId, newestFirst));
+        const std::vector<PointsTransaction> history = repository->pointsHistory(cardId);
+        REQUIRE(history.size() == 2);
+        CHECK(history[0].cardId == cardId);
+        CHECK(history[0].delta == -3);
+        CHECK(history[0].balanceAfter == 12);
+        CHECK(history[0].createdAt == 200);
+        CHECK(history[0].note == "spent");
+        CHECK(history[1].delta == 15);
+        CHECK(history[1].createdAt == 100);
+        CHECK(history[1].note == "earned");
+        CHECK(history[0].id != history[1].id);
+
+        Card stored;
+        CHECK(repository->get(cardId, &stored));
+        CHECK(stored.points == 12);
+
+        // New transactions land on top of the restored ones.
+        PointsTransaction next;
+        CHECK(repository->addPoints(cardId, 1, "later", &next));
+        const std::vector<PointsTransaction> after = repository->pointsHistory(cardId);
+        REQUIRE(after.size() == 3);
+        CHECK(after[0].note == "later");
+        CHECK(after[1].note == "spent");
+
+        CHECK_FALSE(repository->restorePointsHistory(cardId + 1000, newestFirst));
+        CHECK(repository->pointsHistory(cardId + 1000).empty());
+        CHECK(repository->restorePointsHistory(cardId, std::vector<PointsTransaction>()));
+        CHECK(repository->pointsHistory(cardId).size() == 3);
+    }
+
     SUBCASE("list supports every sort order with deterministic ties")
     {
         FixedClock clock(1);

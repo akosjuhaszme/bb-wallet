@@ -281,3 +281,85 @@ TEST_CASE("Backup: malformed JSON inputs return ok=false")
         CHECK(!res.ok);
     }
 }
+
+TEST_CASE("Backup: points history round trip")
+{
+    std::vector<Card> cards(2);
+    cards[0].name = "With history";
+    cards[0].number = "123";
+    cards[0].points = 7;
+    cards[1].name = "Without history";
+    cards[1].number = "456";
+
+    std::vector<std::vector<PointsTransaction> > histories(2);
+    PointsTransaction a;
+    a.id = 5;
+    a.cardId = 1;
+    a.delta = -3;
+    a.balanceAfter = 7;
+    a.createdAt = 1700000100;
+    a.note = "k\u00e1v\u00e9 \"x\"";
+    PointsTransaction b = a;
+    b.delta = 10;
+    b.balanceAfter = 10;
+    b.createdAt = 1700000000;
+    b.note = "";
+    histories[0].push_back(a);
+    histories[0].push_back(b);
+
+    const std::string json = writeBackup(cards, histories, 1);
+    CHECK(json.find("pointsHistory") != std::string::npos);
+
+    const BackupReadResult read = readBackup(json);
+    REQUIRE(read.ok);
+    REQUIRE(read.cards.size() == 2);
+    REQUIRE(read.pointsHistories.size() == 2);
+    REQUIRE(read.pointsHistories[0].size() == 2);
+    CHECK(read.pointsHistories[1].empty());
+    CHECK(read.pointsHistories[0][0].delta == -3);
+    CHECK(read.pointsHistories[0][0].balanceAfter == 7);
+    CHECK(read.pointsHistories[0][0].createdAt == 1700000100);
+    CHECK(read.pointsHistories[0][0].note == a.note);
+    CHECK(read.pointsHistories[0][0].id == 0);
+    CHECK(read.pointsHistories[0][0].cardId == 0);
+    CHECK(read.pointsHistories[0][1].delta == 10);
+    CHECK(read.pointsHistories[0][1].note.empty());
+    CHECK(read.cards[0].points == 7);
+}
+
+TEST_CASE("Backup: old backups and writer without histories")
+{
+    std::vector<Card> cards(1);
+    cards[0].name = "A";
+    const std::string json = writeBackup(cards, 1);
+    CHECK(json.find("pointsHistory") == std::string::npos);
+    const BackupReadResult read = readBackup(json);
+    REQUIRE(read.ok);
+    REQUIRE(read.pointsHistories.size() == 1);
+    CHECK(read.pointsHistories[0].empty());
+}
+
+TEST_CASE("Backup: points history tolerates nulls and unknown keys, rejects bad shapes")
+{
+    const std::string ok =
+        "{\"format\":\"bb-wallet-backup\",\"version\":1,\"cards\":[{\"name\":\"A\","
+        "\"pointsHistory\":[{\"delta\":2,\"note\":null,\"future\":{\"x\":[1]}},{}]}]}";
+    const BackupReadResult read = readBackup(ok);
+    REQUIRE(read.ok);
+    REQUIRE(read.pointsHistories[0].size() == 2);
+    CHECK(read.pointsHistories[0][0].delta == 2);
+    CHECK(read.pointsHistories[0][0].note.empty());
+    CHECK(read.pointsHistories[0][1].delta == 0);
+
+    const std::string nullHistory =
+        "{\"format\":\"bb-wallet-backup\",\"version\":1,\"cards\":[{\"pointsHistory\":null}]}";
+    CHECK(readBackup(nullHistory).ok);
+
+    const std::string notArray =
+        "{\"format\":\"bb-wallet-backup\",\"version\":1,\"cards\":[{\"pointsHistory\":{}}]}";
+    CHECK_FALSE(readBackup(notArray).ok);
+
+    const std::string fraction =
+        "{\"format\":\"bb-wallet-backup\",\"version\":1,\"cards\":[{\"pointsHistory\":[{\"delta\":1.5}]}]}";
+    CHECK_FALSE(readBackup(fraction).ok);
+}

@@ -491,7 +491,79 @@ bool parseColorHex(const std::string &str, uint32_t &colorArgb)
     return true;
 }
 
-bool parseCardObject(JsonParser &p, Card &card, int depth, std::vector<std::string> &warnings)
+bool parseHistoryEntry(JsonParser &p, PointsTransaction &entry, int depth)
+{
+    if (depth > kMaxNestingDepth) {
+        return p.fail("JSON exceeds maximum nesting depth");
+    }
+    if (!p.consume('{')) {
+        return p.fail("Expected '{' for points history entry");
+    }
+    entry.id = 0;
+    entry.cardId = 0;
+    entry.delta = 0;
+    entry.balanceAfter = 0;
+    entry.createdAt = 0;
+    entry.note.clear();
+    if (p.consume('}')) {
+        return true;
+    }
+    while (true) {
+        std::string key;
+        if (!p.parseString(key)) {
+            return false;
+        }
+        if (!p.consume(':')) {
+            return p.fail("Expected ':' after points history key");
+        }
+        if (p.consumeNull()) {
+            // keep default
+        } else if (key == "delta") {
+            if (!p.parseInteger(entry.delta)) return false;
+        } else if (key == "balanceAfter") {
+            if (!p.parseInteger(entry.balanceAfter)) return false;
+        } else if (key == "createdAt") {
+            if (!p.parseInteger(entry.createdAt)) return false;
+        } else if (key == "note") {
+            if (!p.parseString(entry.note)) return false;
+        } else {
+            if (!p.skipValue(depth + 1)) return false;
+        }
+        if (p.consume('}')) {
+            return true;
+        }
+        if (!p.consume(',')) {
+            return p.fail("Expected ',' or '}' in points history entry");
+        }
+    }
+}
+
+bool parseHistoryArray(JsonParser &p, std::vector<PointsTransaction> &history, int depth)
+{
+    if (!p.consume('[')) {
+        return p.fail("Expected '[' for pointsHistory");
+    }
+    history.clear();
+    if (p.consume(']')) {
+        return true;
+    }
+    while (true) {
+        PointsTransaction entry;
+        if (!parseHistoryEntry(p, entry, depth + 1)) {
+            return false;
+        }
+        history.push_back(entry);
+        if (p.consume(']')) {
+            return true;
+        }
+        if (!p.consume(',')) {
+            return p.fail("Expected ',' or ']' in pointsHistory");
+        }
+    }
+}
+
+bool parseCardObject(JsonParser &p, Card &card, std::vector<PointsTransaction> &history, int depth,
+                     std::vector<std::string> &warnings)
 {
     if (depth > kMaxNestingDepth) {
         return p.fail("JSON exceeds maximum nesting depth");
@@ -501,6 +573,7 @@ bool parseCardObject(JsonParser &p, Card &card, int depth, std::vector<std::stri
     }
 
     card = Card();
+    history.clear();
 
     if (p.consume('}')) {
         return true;
@@ -555,6 +628,8 @@ bool parseCardObject(JsonParser &p, Card &card, int depth, std::vector<std::stri
             if (!p.parseInteger(card.createdAt)) return false;
         } else if (key == "updatedAt") {
             if (!p.parseInteger(card.updatedAt)) return false;
+        } else if (key == "pointsHistory") {
+            if (!parseHistoryArray(p, history, depth + 1)) return false;
         } else {
             // Forward compatibility: ignore unknown keys
             if (!p.skipValue(depth + 1)) return false;
@@ -572,6 +647,13 @@ bool parseCardObject(JsonParser &p, Card &card, int depth, std::vector<std::stri
 } // namespace
 
 std::string writeBackup(const std::vector<Card> &cards, int64_t exportedAt)
+{
+    return writeBackup(cards, std::vector<std::vector<PointsTransaction> >(), exportedAt);
+}
+
+std::string writeBackup(const std::vector<Card> &cards,
+                        const std::vector<std::vector<PointsTransaction> > &histories,
+                        int64_t exportedAt)
 {
     std::string out;
     out.reserve(256 + cards.size() * 256);
@@ -611,6 +693,25 @@ std::string writeBackup(const std::vector<Card> &cards, int64_t exportedAt)
         appendInt64(out, c.createdAt);
         out.append(",\"updatedAt\":");
         appendInt64(out, c.updatedAt);
+        if (i < histories.size() && !histories[i].empty()) {
+            const std::vector<PointsTransaction> &h = histories[i];
+            out.append(",\"pointsHistory\":[");
+            for (std::size_t k = 0; k < h.size(); ++k) {
+                if (k > 0) {
+                    out.push_back(',');
+                }
+                out.append("{\"delta\":");
+                appendInt64(out, h[k].delta);
+                out.append(",\"balanceAfter\":");
+                appendInt64(out, h[k].balanceAfter);
+                out.append(",\"createdAt\":");
+                appendInt64(out, h[k].createdAt);
+                out.append(",\"note\":");
+                appendJsonString(out, h[k].note);
+                out.push_back('}');
+            }
+            out.push_back(']');
+        }
         out.push_back('}');
     }
 
@@ -683,12 +784,14 @@ BackupReadResult readBackup(const std::string &json)
             if (!p.consume(']')) {
                 while (true) {
                     Card card;
-                    if (!parseCardObject(p, card, 1, result.warnings)) {
+                    std::vector<PointsTransaction> history;
+                    if (!parseCardObject(p, card, history, 1, result.warnings)) {
                         result.ok = false;
                         result.error = p.error();
                         return result;
                     }
                     result.cards.push_back(card);
+                    result.pointsHistories.push_back(history);
                     if (p.consume(']')) {
                         break;
                     }

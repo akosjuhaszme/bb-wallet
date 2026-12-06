@@ -302,6 +302,53 @@ std::vector<PointsTransaction> SqlCardRepository::pointsHistory(int64_t cardId) 
     return history;
 }
 
+bool SqlCardRepository::restorePointsHistory(int64_t cardId,
+                                             const std::vector<PointsTransaction> &newestFirst)
+{
+    if (!isOpen() || cardId <= 0 || !database.transaction())
+        return false;
+
+    {
+        // Unknown card -> nothing to attach the history to.
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::GetPointsBalanceSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+        if (!query.exec() || !query.next()) {
+            database.rollback();
+            return false;
+        }
+        query.finish();
+    }
+
+    // Insert oldest first so that ORDER BY id DESC returns the original order.
+    for (size_t i = newestFirst.size(); i > 0; --i) {
+        const PointsTransaction &entry = newestFirst[i - 1];
+        QSqlQuery query(database);
+        if (!query.prepare(QLatin1String(sqlcardrepository::InsertPointsTransactionSql))) {
+            database.rollback();
+            return false;
+        }
+        query.bindValue(":card_id", static_cast<qlonglong>(cardId));
+        query.bindValue(":delta", static_cast<qlonglong>(entry.delta));
+        query.bindValue(":balance_after", static_cast<qlonglong>(entry.balanceAfter));
+        query.bindValue(":created_at", static_cast<qlonglong>(entry.createdAt));
+        query.bindValue(":note", QString::fromUtf8(entry.note.c_str()));
+        if (!query.exec()) {
+            database.rollback();
+            return false;
+        }
+    }
+
+    if (!database.commit()) {
+        database.rollback();
+        return false;
+    }
+    return true;
+}
+
 bool SqlCardRepository::migrateDatabase()
 {
     QSqlQuery query(database);

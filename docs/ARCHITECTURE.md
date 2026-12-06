@@ -49,7 +49,7 @@ Status: draft v0.1 (2026-12-05). Owner: @akosjuhaszme. Decisions are recorded as
 - **Strings:** `std::string`, UTF-8. Conversion to `QString` happens only in `app/`.
 - **`BarcodeMatrix`:** the output of every encoder – a width × height grid of booleans (1-D barcodes have height 1) plus the recommended quiet zone in modules. Rendering is the app's job, so encoders stay pure and easy to test against known reference patterns.
 - **`CardRepository`:** abstract interface (`list`, `get`, `add`, `update`, `remove`, `count`, points balance changes/history). `InMemoryCardRepository` backs unit tests; `SqlCardRepository` in `app/` is the real implementation.
-- **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable.
+- **Backup format:** a single UTF-8 JSON file `{ "format": "bb-wallet-backup", "version": 1, "cards": [...] }`. Versioned from day one so old backups stay restorable. Each card may carry an optional `"pointsHistory": [{ "delta", "balanceAfter", "createdAt", "note" }]` array (newest first); readers ignore unknown keys, so this addition kept version 1.
 
 ## App module (BB10)
 

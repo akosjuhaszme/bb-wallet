@@ -22,6 +22,8 @@ public:
     virtual bool addPoints(int64_t cardId, int64_t delta, const std::string &note,
                            PointsTransaction *out);
     virtual std::vector<PointsTransaction> pointsHistory(int64_t cardId) const;
+    virtual bool restorePointsHistory(int64_t cardId,
+                                      const std::vector<PointsTransaction> &newestFirst);
 
 private:
     const Clock &clock;
