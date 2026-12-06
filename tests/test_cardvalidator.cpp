@@ -80,6 +80,19 @@ TEST_CASE("EAN and UPC numbers accept data-only or valid check digits")
     CHECK(validateCard(validCard(BarcodeEan13, "400 638-1333931")).empty());
 }
 
+TEST_CASE("UPC-E accepts supported lengths and validates full check digits")
+{
+    CHECK(validateCard(validCard(BarcodeUpcE, "123456")).empty());
+    CHECK(validateCard(validCard(BarcodeUpcE, "0123456")).empty());
+    CHECK(validateCard(validCard(BarcodeUpcE, "01234565")).empty());
+    CHECK(hasError(validateCard(validCard(BarcodeUpcE, "2123456")),
+                   ValidationError::Number));
+    CHECK(hasError(validateCard(validCard(BarcodeUpcE, "01234564")),
+                   ValidationError::Number));
+    CHECK(hasError(validateCard(validCard(BarcodeUpcE, "12345")),
+                   ValidationError::Number));
+}
+
 TEST_CASE("Code 39 uses its character set and normalized case")
 {
     CHECK(validateCard(validCard(BarcodeCode39, "code 39 -.$/+%")).empty());

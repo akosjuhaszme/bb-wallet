@@ -31,6 +31,7 @@ Page {
         if (detected == BarcodeFormat.Ean13)   return "ean13";
         if (detected == BarcodeFormat.Ean8)    return "ean8";
         if (detected == BarcodeFormat.UpcA)    return "upca";
+        if (detected == BarcodeFormat.UpcE)    return "upce";
         if (detected == BarcodeFormat.Code128) return "code128";
         if (detected == BarcodeFormat.Code39)  return "code39";
         if (detected == BarcodeFormat.QrCode)  return "qr";

@@ -24,6 +24,8 @@ wallet::EncodeResult encode(wallet::BarcodeFormat format, const std::string &num
         return wallet::encodeEan8(number);
     case wallet::BarcodeUpcA:
         return wallet::encodeUpcA(number);
+    case wallet::BarcodeUpcE:
+        return wallet::encodeUpcE(number);
     case wallet::BarcodeCode128:
         return wallet::encodeCode128(number);
     case wallet::BarcodeCode39:
