@@ -58,7 +58,6 @@
     </icon>
 
     <asset path="assets">assets</asset>
-    <asset path="translations">translations</asset>
     <permission system="true">run_native</permission>
     <permission>use_camera</permission>
     <permission>access_shared</permission>

@@ -90,11 +90,9 @@
         <source>This number cannot be shown as a barcode.</source>
         <translation>Ez a szám nem jeleníthető meg vonalkódként.</translation>
     </message>
-    <message numerus="yes">
-        <source>%n point(s)</source>
-        <translation>
-            <numerusform>%n pont</numerusform>
-        </translation>
+    <message>
+        <source>%1 points</source>
+        <translation>%1 pont</translation>
     </message>
 </context>
 <context>
@@ -262,7 +260,7 @@
     </message>
     <message>
         <source>QR code</source>
-        <translation>QR code</translation>
+        <translation>QR-kód</translation>
     </message>
     <message>
         <source>No barcode (number only)</source>

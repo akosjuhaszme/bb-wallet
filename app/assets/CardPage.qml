@@ -138,7 +138,7 @@ Page {
         }
         Label {
             horizontalAlignment: HorizontalAlignment.Center
-            text: qsTr("%n point(s)", "", card.points ? card.points : 0)
+            text: qsTr("%1 points").arg(card.points ? card.points : 0)
             textStyle.color: Color.Black
         }
         Label {
