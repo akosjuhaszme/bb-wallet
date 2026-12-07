@@ -58,7 +58,7 @@ NavigationPane {
                                 background: Color.create(ListItemData.colorHex)
                             }
                             StandardListItem {
-                                title: ListItemData.name
+                                title: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
                                 description: ListItemData.issuer != "" ? ListItemData.issuer : ListItemData.number
                                 layoutProperties: StackLayoutProperties {
                                     spaceQuota: 1
@@ -72,6 +72,15 @@ NavigationPane {
                                         imageSource: "asset:///images/ic_edit.png"
                                         onTriggered: {
                                             itemRoot.ListItem.view.editCard(ListItemData.id);
+                                        }
+                                    }
+                                    ActionItem {
+                                        title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                        onTriggered: {
+                                            if (ListItemData.isFavourite)
+                                                _cards.removeFavourite();
+                                            else
+                                                _cards.setFavourite(ListItemData.id);
                                         }
                                     }
                                     DeleteActionItem {
@@ -134,6 +143,14 @@ NavigationPane {
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: {
                     nav.openEditor(0, true);
+                }
+            },
+            ActionItem {
+                title: qsTr("Quick barcode")
+                enabled: listPage.hasFavouriteCard
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: {
+                    nav.openCard(_cards.favouriteCardId());
                 }
             },
             ActionItem {
@@ -223,6 +240,17 @@ NavigationPane {
 
     property variant editor
     property bool scanForNewCard: false
+    property bool hasFavouriteCard: false
+
+    function openCard(id) {
+        if (!id)
+            return;
+        _cards.markUsed(id);
+        var page = cardPageDefinition.createObject();
+        page.navPane = nav;
+        page.cardId = id;
+        nav.push(page);
+    }
 
     function openEditor(id, scanFirst) {
         if (scanFirst) {
@@ -268,6 +296,7 @@ NavigationPane {
         var all = _cards.cards();
         cardModel.append(all);
         emptyLabel.visible = all.length == 0;
+        hasFavouriteCard = _cards.favouriteCardId() != 0;
     }
 
     onCreationCompleted: {

@@ -75,18 +75,66 @@ void CardController::setSortMode(const QString &mode)
     Q_EMIT cardsChanged();
 }
 
+qlonglong CardController::favouriteCardId() const
+{
+    const qlonglong id = QSettings().value("cards/favourite", 0).toLongLong();
+    wallet::Card found;
+    return id != 0 && m_repository->get(id, &found) ? id : 0;
+}
+
+QVariantMap CardController::favouriteCard() const
+{
+    return card(favouriteCardId());
+}
+
+int CardController::cardCount() const
+{
+    return m_repository->count();
+}
+
+bool CardController::isFavourite(const QVariant &id) const
+{
+    return toId(id) != 0 && toId(id) == favouriteCardId();
+}
+
+bool CardController::setFavourite(const QVariant &id)
+{
+    const qlonglong cardId = toId(id);
+    wallet::Card found;
+    if (cardId == 0 || !m_repository->get(cardId, &found))
+        return false;
+    if (cardId == favouriteCardId())
+        return true;
+    QSettings().setValue("cards/favourite", cardId);
+    Q_EMIT cardsChanged();
+    return true;
+}
+
+void CardController::removeFavourite()
+{
+    QSettings settings;
+    if (!settings.contains("cards/favourite"))
+        return;
+    settings.remove("cards/favourite");
+    Q_EMIT cardsChanged();
+}
+
 QVariantList CardController::cards() const
 {
     QVariantList result;
     const QString mode = sortMode();
+    const qlonglong favouriteId = favouriteCardId();
     wallet::CardSort sort = wallet::SortByName;
     if (mode == "issuer")
         sort = wallet::SortByIssuer;
     else if (mode == "used")
         sort = wallet::SortByMostUsed;
     const std::vector<wallet::Card> all = m_repository->list(sort);
-    for (size_t i = 0; i < all.size(); ++i)
-        result.append(toVariant(all[i]));
+    for (size_t i = 0; i < all.size(); ++i) {
+        QVariantMap item = toVariant(all[i]);
+        item["isFavourite"] = static_cast<qlonglong>(all[i].id) == favouriteId;
+        result.append(item);
+    }
     return result;
 }
 
@@ -138,9 +186,13 @@ QString CardController::save(const QVariantMap &map)
 
 bool CardController::remove(const QVariant &id)
 {
+    const qlonglong favouriteId = favouriteCardId();
     const bool ok = m_repository->remove(toId(id));
-    if (ok)
+    if (ok) {
+        if (toId(id) == favouriteId)
+            QSettings().remove("cards/favourite");
         Q_EMIT cardsChanged();
+    }
     return ok;
 }
 
