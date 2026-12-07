@@ -43,6 +43,20 @@ Page {
                 textStyle.color: Color.Red
             }
 
+            // Two ways to fill in the card number: scan it here, or type it below.
+            Button {
+                text: qsTr("Scan barcode")
+                imageSource: "asset:///images/ic_scan.png"
+                horizontalAlignment: HorizontalAlignment.Fill
+                onClicked: editPage.scanRequested()
+            }
+            Label {
+                text: qsTr("or type the card number below")
+                horizontalAlignment: HorizontalAlignment.Center
+                textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                bottomMargin: ui.du(2)
+            }
+
             Label { text: qsTr("Name") }
             TextField {
                 id: nameField

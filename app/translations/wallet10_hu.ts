@@ -28,10 +28,6 @@
         <translation>Kártya hozzáadása</translation>
     </message>
     <message>
-        <source>Scan card</source>
-        <translation>Kártya beolvasása</translation>
-    </message>
-    <message>
         <source>Sort</source>
         <translation>Rendezés</translation>
     </message>
@@ -116,6 +112,10 @@
     <message>
         <source>Scan barcode</source>
         <translation>Vonalkód beolvasása</translation>
+    </message>
+    <message>
+        <source>or type the card number below</source>
+        <translation>vagy írd be lent a kártyaszámot</translation>
     </message>
     <message>
         <source>Name</source>

@@ -98,7 +98,7 @@ NavigationPane {
                 }
 
                 function editCard(id) {
-                    nav.openEditor(id, false);
+                    nav.openEditor(id);
                 }
 
                 function confirmDelete(id, name) {
@@ -125,15 +125,7 @@ NavigationPane {
                 imageSource: "asset:///images/ic_add.png"
                 ActionBar.placement: ActionBarPlacement.Signature
                 onTriggered: {
-                    nav.openEditor(0, false);
-                }
-            },
-            ActionItem {
-                title: qsTr("Scan card")
-                imageSource: "asset:///images/ic_scan.png"
-                ActionBar.placement: ActionBarPlacement.OnBar
-                onTriggered: {
-                    nav.openEditor(0, true);
+                    nav.openEditor(0);
                 }
             },
             ActionItem {
@@ -222,14 +214,8 @@ NavigationPane {
     }
 
     property variant editor
-    property bool scanForNewCard: false
 
-    function openEditor(id, scanFirst) {
-        if (scanFirst) {
-            // Scan first; the editor opens with the result (see handleScan).
-            openScanner(true);
-            return;
-        }
+    function openEditor(id) {
         var page = editPageDefinition.createObject();
         page.load(id);
         page.done.connect(nav.popEditor);
@@ -238,22 +224,14 @@ NavigationPane {
         nav.push(page);
     }
 
-    function openScanner(forNewCard) {
-        // Called without an argument from the editor's "Scan barcode" action.
-        scanForNewCard = forNewCard ? true : false;
+    function openScanner() {
+        // Scanning starts from the Add/Edit card page; the result fills its fields.
         var page = scanPageDefinition.createObject();
         page.scanned.connect(nav.handleScan);
         nav.push(page);
     }
 
     function handleScan(number, format) {
-        if (scanForNewCard) {
-            scanForNewCard = false;
-            nav.pop();
-            openEditor(0, false);
-            editor.applyScan(number, format);
-            return;
-        }
         if (editor)
             editor.applyScan(number, format);
         nav.pop();
