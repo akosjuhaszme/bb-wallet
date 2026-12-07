@@ -131,14 +131,6 @@ NavigationPane {
                 }
             },
             ActionItem {
-                title: qsTr("Scan card")
-                imageSource: "asset:///images/ic_scan.png"
-                ActionBar.placement: ActionBarPlacement.OnBar
-                onTriggered: {
-                    nav.openEditor(0, true);
-                }
-            },
-            ActionItem {
                 title: qsTr("Sort")
                 ActionBar.placement: ActionBarPlacement.InOverflow
                 onTriggered: {
