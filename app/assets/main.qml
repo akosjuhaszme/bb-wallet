@@ -141,7 +141,7 @@ NavigationPane {
             },
             ActionItem {
                 title: qsTr("Quick barcode")
-                enabled: listPage.hasFavouriteCard
+                enabled: nav.hasFavouriteCard
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: {
                     nav.openCard(_cards.favouriteCardId());
