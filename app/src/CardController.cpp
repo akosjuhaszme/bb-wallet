@@ -57,7 +57,7 @@ int64_t toId(const QVariant &value)
 
 CardController::CardController(wallet::CardRepository *repository, const wallet::Clock &clock,
                                QObject *parent)
-    : QObject(parent), m_repository(repository), m_clock(clock)
+    : QObject(parent), m_repository(repository), m_clock(clock), m_hasRemoved(false), m_removedWasFavourite(false)
 {
 }
 
@@ -186,14 +186,41 @@ QString CardController::save(const QVariantMap &map)
 
 bool CardController::remove(const QVariant &id)
 {
-    const qlonglong favouriteId = favouriteCardId();
-    const bool ok = m_repository->remove(toId(id));
+    const int64_t cardId = toId(id);
+    wallet::Card card;
+    const bool found = m_repository->get(cardId, &card);
+    const std::vector<wallet::PointsTransaction> history =
+        found ? m_repository->pointsHistory(cardId) : std::vector<wallet::PointsTransaction>();
+    const bool ok = m_repository->remove(cardId);
     if (ok) {
-        if (toId(id) == favouriteId)
+        m_hasRemoved = found;
+        m_removedCard = card;
+        m_removedHistory = history;
+        m_removedWasFavourite = cardId == favouriteCardId();
+        if (m_removedWasFavourite)
             QSettings().remove("cards/favourite");
         Q_EMIT cardsChanged();
     }
     return ok;
+}
+
+bool CardController::undoRemove()
+{
+    if (!m_hasRemoved)
+        return false;
+    wallet::Card card = m_removedCard;
+    card.id = 0;
+    const int64_t newId = m_repository->add(card);
+    if (newId == 0)
+        return false;
+    if (!m_removedHistory.empty())
+        m_repository->restorePointsHistory(newId, m_removedHistory);
+    if (m_removedWasFavourite)
+        QSettings().setValue("cards/favourite", static_cast<qlonglong>(newId));
+    m_hasRemoved = false;
+    m_removedHistory.clear();
+    Q_EMIT cardsChanged();
+    return true;
 }
 
 void CardController::markUsed(const QVariant &id)

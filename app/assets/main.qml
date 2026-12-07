@@ -111,9 +111,11 @@ NavigationPane {
                 }
 
                 function confirmDelete(id, name) {
-                    deleteDialog.cardId = id;
-                    deleteDialog.body = qsTr("Delete \"%1\"? This cannot be undone.").arg(name);
-                    deleteDialog.show();
+                    // Delete at once and offer Undo, like the BB10 system apps.
+                    if (!_cards.remove(id))
+                        return;
+                    undoToast.body = qsTr("\"%1\" deleted").arg(name);
+                    undoToast.show();
                 }
             }
 
@@ -135,14 +137,6 @@ NavigationPane {
                 ActionBar.placement: ActionBarPlacement.Signature
                 onTriggered: {
                     nav.openEditor(0, false);
-                }
-            },
-            ActionItem {
-                title: qsTr("Scan card")
-                imageSource: "asset:///images/ic_scan.png"
-                ActionBar.placement: ActionBarPlacement.OnBar
-                onTriggered: {
-                    nav.openEditor(0, true);
                 }
             },
             ActionItem {
@@ -224,15 +218,13 @@ NavigationPane {
                     toast.show();
                 }
             },
-            SystemDialog {
-                id: deleteDialog
-                property variant cardId: 0
-                title: qsTr("Delete card")
-                confirmButton.label: qsTr("Delete")
+            SystemToast {
+                id: undoToast
+                button.label: qsTr("Undo")
+                button.enabled: true
                 onFinished: {
-                    if (value == SystemUiResult.ConfirmButtonSelection) {
-                        _cards.remove(cardId);
-                    }
+                    if (value == SystemUiResult.ButtonSelection)
+                        _cards.undoRemove();
                 }
             }
         ]

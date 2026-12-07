@@ -11,6 +11,9 @@
 #include <QVariantMap>
 
 #include "wallet/Card.h"
+#include "wallet/PointsTransaction.h"
+
+#include <vector>
 
 namespace wallet { class CardRepository; class Clock; }
 
@@ -41,6 +44,9 @@ public:
     // Returns an empty string on success, otherwise a message for the user.
     Q_INVOKABLE QString save(const QVariantMap &card);
     Q_INVOKABLE bool remove(const QVariant &id);
+    // Re-creates the card removed last (with its points history). Returns false
+    // if there is nothing to undo.
+    Q_INVOKABLE bool undoRemove();
     // Counts a use (opening the barcode page) for "most used" sorting.
     Q_INVOKABLE void markUsed(const QVariant &id);
     // Format keys and their labels, in the order shown in the format picker.
@@ -69,6 +75,10 @@ Q_SIGNALS:
 private:
     wallet::CardRepository *m_repository;
     const wallet::Clock &m_clock;
+    bool m_hasRemoved;
+    bool m_removedWasFavourite;
+    wallet::Card m_removedCard;
+    std::vector<wallet::PointsTransaction> m_removedHistory;
 };
 
 #endif // WALLET10_CARDCONTROLLER_H

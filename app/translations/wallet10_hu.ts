@@ -16,8 +16,8 @@
         <translation>Törlés</translation>
     </message>
     <message>
-        <source>Delete "%1"? This cannot be undone.</source>
-        <translation>Törlöd ezt: „%1”? Ez nem vonható vissza.</translation>
+        <source>"%1" deleted</source>
+        <translation>„%1” törölve</translation>
     </message>
     <message>
         <source>No cards yet. Tap "Add card" to add your first one.</source>
@@ -26,10 +26,6 @@
     <message>
         <source>Add card</source>
         <translation>Kártya hozzáadása</translation>
-    </message>
-    <message>
-        <source>Scan card</source>
-        <translation>Kártya beolvasása</translation>
     </message>
     <message>
         <source>Quick barcode</source>
@@ -76,8 +72,8 @@
         <translation>Wallet10-mentés (.json) vagy Catima-export (.csv)</translation>
     </message>
     <message>
-        <source>Delete card</source>
-        <translation>Kártya törlése</translation>
+        <source>Undo</source>
+        <translation>Visszavonás</translation>
     </message>
 </context>
 <context>
@@ -173,8 +169,12 @@
         <translation>Kártyaszám</translation>
     </message>
     <message>
-        <source>Digits or text encoded in the barcode</source>
-        <translation>A vonalkódba kódolt szám vagy szöveg</translation>
+        <source>Type it or scan the barcode</source>
+        <translation>Írd be, vagy olvasd be a vonalkódot</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Beolvasás</translation>
     </message>
     <message>
         <source>Colour</source>
