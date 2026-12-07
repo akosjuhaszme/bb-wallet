@@ -16,8 +16,8 @@
         <translation>Törlés</translation>
     </message>
     <message>
-        <source>Delete "%1"? This cannot be undone.</source>
-        <translation>Törlöd ezt: „%1”? Ez nem vonható vissza.</translation>
+        <source>"%1" deleted</source>
+        <translation>„%1” törölve</translation>
     </message>
     <message>
         <source>No cards yet. Tap "Add card" to add your first one.</source>
@@ -64,8 +64,8 @@
         <translation>Wallet10-mentés (.json) vagy Catima-export (.csv)</translation>
     </message>
     <message>
-        <source>Delete card</source>
-        <translation>Kártya törlése</translation>
+        <source>Undo</source>
+        <translation>Visszavonás</translation>
     </message>
 </context>
 <context>

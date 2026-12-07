@@ -145,3 +145,11 @@ TEST_CASE("catima import real-style v2 export with lower-case headers")
         CHECK(result.warnings[0].find("expiry") != std::string::npos);
     }
 }
+
+TEST_CASE("catima import maps UPC_E")
+{
+    const CatimaImportResult result = importCatimaCsv("title,barcode,barcodeType\nUPCE card,01234565,UPC_E\n");
+    REQUIRE(result.cards.size() == 1);
+    CHECK(result.cards[0].format == BarcodeUpcE);
+    CHECK(result.warnings.empty());
+}
