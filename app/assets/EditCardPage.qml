@@ -77,9 +77,20 @@ Page {
             }
 
             Label { text: qsTr("Card number") }
-            TextField {
-                id: numberField
-                hintText: qsTr("Digits or text encoded in the barcode")
+            Container {
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                TextField {
+                    id: numberField
+                    hintText: qsTr("Type it or scan the barcode")
+                    verticalAlignment: VerticalAlignment.Center
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                }
+                Button {
+                    text: qsTr("Scan")
+                    imageSource: "asset:///images/ic_scan.png"
+                    verticalAlignment: VerticalAlignment.Center
+                    onClicked: editPage.scanRequested()
+                }
             }
 
             DropDown {
