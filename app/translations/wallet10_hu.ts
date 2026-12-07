@@ -259,6 +259,14 @@
         <translation>Code 39</translation>
     </message>
     <message>
+        <source>Codabar</source>
+        <translation>Codabar</translation>
+    </message>
+    <message>
+        <source>ITF (Interleaved 2 of 5)</source>
+        <translation>ITF (Interleaved 2 of 5)</translation>
+    </message>
+    <message>
         <source>QR code</source>
         <translation>QR-kód</translation>
     </message>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "wallet/CardValidator.h"
 
+#include "wallet/CodabarEncoder.h"
 #include "wallet/EanEncoder.h"
 #include "wallet/Gs1.h"
 
@@ -33,7 +34,7 @@ bool isNumericFormat(BarcodeFormat format)
 
 bool isSupportedFormat(BarcodeFormat format)
 {
-    return (format >= BarcodeEan13 && format <= BarcodeNone) || format == BarcodeUpcE;
+    return format >= BarcodeEan13 && format <= BarcodeItf;
 }
 
 bool isDigits(const std::string &value)
@@ -118,7 +119,10 @@ std::string normalizeCardNumber(const std::string &number, BarcodeFormat format)
         const char character = trimmed[i];
         if (isNumericFormat(format) && (character == ' ' || character == '-'))
             continue;
-        if (format == BarcodeCode39 && character >= 'a' && character <= 'z') {
+        if (format == BarcodeItf && (character == ' ' || character == '-'))
+            continue;
+        if ((format == BarcodeCode39 || format == BarcodeCodabar) &&
+            character >= 'a' && character <= 'z') {
             normalized += static_cast<char>(character - 'a' + 'A');
         } else {
             normalized += character;
@@ -173,6 +177,12 @@ std::vector<ValidationError> validateCard(const Card &card)
                     break;
                 }
             }
+            break;
+        case BarcodeCodabar:
+            valid = number.size() <= 80 && isValidCodabar(number);
+            break;
+        case BarcodeItf:
+            valid = number.size() <= 80 && isDigits(number);
             break;
         case BarcodeCode128:
             valid = number.size() <= 80 && isPrintableAscii(number);

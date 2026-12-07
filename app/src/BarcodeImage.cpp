@@ -5,6 +5,8 @@
 #include "wallet/BarcodeMatrix.h"
 #include "wallet/Code128Encoder.h"
 #include "wallet/Code39Encoder.h"
+#include "wallet/CodabarEncoder.h"
+#include "wallet/ItfEncoder.h"
 #include "wallet/EanEncoder.h"
 #include "wallet/QrEncoder.h"
 
@@ -30,6 +32,10 @@ wallet::EncodeResult encode(wallet::BarcodeFormat format, const std::string &num
         return wallet::encodeCode128(number);
     case wallet::BarcodeCode39:
         return wallet::encodeCode39(number);
+    case wallet::BarcodeCodabar:
+        return wallet::encodeCodabar(number);
+    case wallet::BarcodeItf:
+        return wallet::encodeItf(number);
     case wallet::BarcodeQr:
         return wallet::encodeQr(number);
     default: {

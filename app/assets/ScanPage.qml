@@ -34,6 +34,8 @@ Page {
         if (detected == BarcodeFormat.UpcE)    return "upce";
         if (detected == BarcodeFormat.Code128) return "code128";
         if (detected == BarcodeFormat.Code39)  return "code39";
+        if (detected == BarcodeFormat.Codabar) return "codabar";
+        if (detected == BarcodeFormat.Itf)     return "itf";
         if (detected == BarcodeFormat.QrCode)  return "qr";
         return "";
     }

@@ -182,7 +182,7 @@ void CardController::markUsed(const QVariant &id)
 QStringList CardController::formatKeys() const
 {
     QStringList keys;
-    keys << "auto" << "ean13" << "ean8" << "upca" << "upce" << "code128" << "code39" << "qr" << "none";
+    keys << "auto" << "ean13" << "ean8" << "upca" << "upce" << "code128" << "code39" << "codabar" << "itf" << "qr" << "none";
     return keys;
 }
 
@@ -195,6 +195,8 @@ QString CardController::formatLabel(const QString &key) const
     if (key == "upce")    return tr("UPC-E");
     if (key == "code128") return tr("Code 128");
     if (key == "code39")  return tr("Code 39");
+    if (key == "codabar") return tr("Codabar");
+    if (key == "itf")     return tr("ITF (Interleaved 2 of 5)");
     if (key == "qr")      return tr("QR code");
     if (key == "none")    return tr("No barcode (number only)");
     return key;

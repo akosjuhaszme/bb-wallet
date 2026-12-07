@@ -9,6 +9,7 @@ add_executable(wallet_tests
     test_upce.cpp
     test_inmemory_repository.cpp
     test_code39.cpp
+    test_codabar_itf.cpp
     test_code128.cpp
     test_qr.cpp
     test_cardvalidator.cpp
