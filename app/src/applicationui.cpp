@@ -25,6 +25,7 @@
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Application>
 #include <bb/cascades/QmlDocument>
+#include <bb/cascades/SceneCover>
 
 using namespace bb::cascades;
 
@@ -45,14 +46,24 @@ ApplicationUI::ApplicationUI(QObject *parent) :
     }
     m_cards = new CardController(m_repository, m_clock, this);
 
+    BarcodeImage *barcodes = new BarcodeImage(this);
     QmlDocument *qml = QmlDocument::create("asset:///main.qml").parent(this);
     qml->setContextProperty("_cards", m_cards);
-    qml->setContextProperty("_barcodes", new BarcodeImage(this));
+    qml->setContextProperty("_barcodes", barcodes);
     if (!qml->hasErrors()) {
         AbstractPane *root = qml->createRootObject<AbstractPane>();
         if (root) {
             Application::instance()->setScene(root);
         }
+    }
+
+    QmlDocument *coverQml = QmlDocument::create("asset:///AppCover.qml").parent(this);
+    coverQml->setContextProperty("_cards", m_cards);
+    coverQml->setContextProperty("_barcodes", barcodes);
+    if (!coverQml->hasErrors()) {
+        SceneCover *cover = coverQml->createRootObject<SceneCover>();
+        if (cover)
+            Application::instance()->setCover(cover);
     }
 }
 

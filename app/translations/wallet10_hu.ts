@@ -28,6 +28,18 @@
         <translation>Kártya hozzáadása</translation>
     </message>
     <message>
+        <source>Quick barcode</source>
+        <translation>Gyors vonalkód</translation>
+    </message>
+    <message>
+        <source>Set as favourite</source>
+        <translation>Beállítás kedvencnek</translation>
+    </message>
+    <message>
+        <source>Remove favourite</source>
+        <translation>Eltávolítás a kedvencek közül</translation>
+    </message>
+    <message>
         <source>Sort</source>
         <translation>Rendezés</translation>
     </message>
@@ -67,6 +79,14 @@
 <context>
     <name>CardPage</name>
     <message>
+        <source>Set as favourite</source>
+        <translation>Beállítás kedvencnek</translation>
+    </message>
+    <message>
+        <source>Remove favourite</source>
+        <translation>Eltávolítás a kedvencek közül</translation>
+    </message>
+    <message>
         <source>Add / redeem points</source>
         <translation>Pont hozzáadása / beváltása</translation>
     </message>
@@ -89,6 +109,17 @@
     <message>
         <source>%1 points</source>
         <translation>%1 pont</translation>
+    </message>
+</context>
+<context>
+    <name>AppCover</name>
+    <message>
+        <source>Wallet10</source>
+        <translation>Wallet10</translation>
+    </message>
+    <message>
+        <source>%1 cards</source>
+        <translation>%1 kártya</translation>
     </message>
 </context>
 <context>

@@ -10,14 +10,16 @@ Page {
     property variant card: ({})
     property int areaWidth: 0
     property int areaHeight: 0
+    property bool isFavouriteCard: false
 
     onCardIdChanged: {
-        card = _cards.card(cardId);
-        render();
+        reloadCard();
     }
 
     function reloadCard() {
         card = _cards.card(cardId);
+        isFavouriteCard = _cards.isFavourite(cardId);
+        render();
     }
 
     actions: [
@@ -36,6 +38,16 @@ Page {
                 var page = historyPageDefinition.createObject();
                 page.cardId = cardPage.cardId;
                 cardPage.navPane.push(page);
+            }
+        },
+        ActionItem {
+            title: cardPage.isFavouriteCard ? qsTr("Remove favourite") : qsTr("Set as favourite")
+            ActionBar.placement: ActionBarPlacement.InOverflow
+            onTriggered: {
+                if (cardPage.isFavouriteCard)
+                    _cards.removeFavourite();
+                else
+                    _cards.setFavourite(cardPage.cardId);
             }
         }
     ]
@@ -77,6 +89,10 @@ Page {
         barcodeView.image = image;
         barcodeView.visible = image ? true : false;
         errorLabel.visible = image ? false : true;
+    }
+
+    onCreationCompleted: {
+        _cards.cardsChanged.connect(cardPage.reloadCard);
     }
 
     titleBar: TitleBar {
