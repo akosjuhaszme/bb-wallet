@@ -65,6 +65,7 @@ OTHER_FILES += \
     $$quote($$BASEDIR/bar-descriptor.xml) \
     $$quote($$BASEDIR/assets/main.qml) \
     $$quote($$BASEDIR/assets/AppCover.qml) \
+    $$quote($$BASEDIR/assets/AboutPage.qml) \
     $$quote($$BASEDIR/assets/EditCardPage.qml) \
     $$quote($$BASEDIR/assets/CardPage.qml) \
     $$quote($$BASEDIR/assets/ScanPage.qml) \
