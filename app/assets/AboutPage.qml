@@ -5,7 +5,7 @@ Page {
     id: aboutPage
 
     // Single place for the support link (also encoded in the QR code below).
-    property string kofiUrl: "https://ko-fi.com/REPLACE_ME"
+    property string kofiUrl: "https://ko-fi.com/akosjuhaszme"
     property string repoUrl: "https://github.com/akosjuhaszme/bb-wallet"
 
     titleBar: TitleBar {
