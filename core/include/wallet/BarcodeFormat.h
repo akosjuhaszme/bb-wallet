@@ -17,7 +17,9 @@ enum BarcodeFormat {
     BarcodeCode39  = 5,
     BarcodeQr      = 6,
     BarcodeNone    = 7,  // card has no barcode, only a number shown as text
-    BarcodeUpcE    = 8
+    BarcodeUpcE    = 8,
+    BarcodeCodabar = 9,
+    BarcodeItf     = 10  // Interleaved 2 of 5
 };
 
 // Stable, lower-case identifier used in backups ("ean13", "code128", ...).

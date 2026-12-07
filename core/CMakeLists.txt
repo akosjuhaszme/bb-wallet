@@ -7,6 +7,8 @@ add_library(wallet_core STATIC
     src/EanEncoder.cpp
     src/InMemoryCardRepository.cpp
     src/Code39Encoder.cpp
+    src/CodabarEncoder.cpp
+    src/ItfEncoder.cpp
     src/Code128Encoder.cpp
     src/QrEncoder.cpp
     ../third_party/qrcodegen/qrcodegen.c

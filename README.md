@@ -20,7 +20,7 @@ Working now:
 - Scan a card's barcode with the camera (EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR)
 - Cards stored locally on the device (SQLite, nothing leaves the phone)
 - The card's barcode shown large and high-contrast, sized to the screen with sharp bars
-- Barcode types: EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR, or "number only"
+- Barcode types: EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Codabar, ITF, QR, or "number only"
 - Sort by name, issuer or most used
 - Back up all cards to a JSON file in Documents and restore it; import a [Catima](https://catima.app/) CSV export
 - Hungarian UI when the phone language is Hungarian
@@ -28,7 +28,6 @@ Working now:
 Planned:
 
 - Points balance and transaction history, optional prompt after each use
-- UPC-E
 - Custom colours, logos and photos of the physical card
 - Grid view, quick-barcode action and Active Frame
 - Optional preset programs per region (community maintained)

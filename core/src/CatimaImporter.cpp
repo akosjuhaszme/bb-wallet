@@ -190,6 +190,12 @@ BarcodeFormat mapBarcodeType(const std::string &typeStr, bool *known)
     if (upper == "UPC_E" || upper == "UPCE") {
         return BarcodeUpcE;
     }
+    if (upper == "CODABAR") {
+        return BarcodeCodabar;
+    }
+    if (upper == "ITF") {
+        return BarcodeItf;
+    }
     if (upper == "CODE_128" || upper == "CODE128") {
         return BarcodeCode128;
     }
