@@ -87,6 +87,10 @@ Use [Issues → New issue](../../issues/new/choose) and pick the bug report temp
 Inspired by the BlackBerry 10 era loyalty card apps. Wallet10 is an independent project with its own code and design;
 it is not affiliated with any app, retailer or loyalty program. Program names and logos belong to their owners.
 
+## Support
+
+If you enjoy using Wallet10 and would like to support its development, you can [buy me a coffee on Ko-fi](https://ko-fi.com/akosjuhaszme). Thank you!
+
 ## License
 
 [MIT](LICENSE). Third-party code: [doctest](https://github.com/doctest/doctest) (MIT, tests only).
