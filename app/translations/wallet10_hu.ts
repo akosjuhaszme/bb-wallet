@@ -79,6 +79,22 @@
         <source>Undo</source>
         <translation>Visszavonás</translation>
     </message>
+    <message>
+        <source>Grid view</source>
+        <translation>Rács nézet</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>Lista nézet</translation>
+    </message>
+    <message>
+        <source>Grid columns</source>
+        <translation>Rács oszlopok</translation>
+    </message>
+    <message>
+        <source>%1 columns</source>
+        <translation>%1 oszlop</translation>
+    </message>
 </context>
 <context>
     <name>CardPage</name>
