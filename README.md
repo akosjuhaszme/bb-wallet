@@ -8,7 +8,7 @@ Later also: encrypted copies of your ID documents.
 
 > Bug reports and ideas are welcome in English (Hungarian is fine too) via [Issues](../../issues/new/choose).
 
-> **Status: alpha.** Unsigned development builds run on a BlackBerry Passport (OS 10.3.3). Every push to `main` builds a
+> **Status: alpha.** Unsigned development builds run on a **rooted** BlackBerry Passport (OS 10.3.3). Every push to `main` builds a
 > `.bar` in CI (artifact `wallet10-dev-bar` on the [Actions](../../actions) page). See the [roadmap](docs/ROADMAP.md).
 
 ## Features
@@ -39,13 +39,16 @@ Magnetic-stripe-only cards cannot be supported – there is no way to emulate a 
 ## Requirements
 
 - BlackBerry 10 device with OS **10.3** or newer
-- Development mode enabled for sideloading (until the app is distributed in a store)
+- **A rooted device** (for now): current builds are unsigned development `.bar` files. BlackBerry's signing and
+  debug-token servers are gone, so a stock (non-rooted) phone will refuse to install them.
+- Development mode enabled for sideloading
 
 ## Install
 
 No signed release yet. Development builds: download the `wallet10-dev-bar` artifact of the latest `main` run on the
 [Actions](../../actions) page and sideload it to a device in development mode (e.g. `blackberry-deploy`, Sachesi,
-or any dev-mode sideload tool). Development builds are unsigned and need a device that accepts them.
+or any dev-mode sideload tool). Development builds are unsigned, so **the phone must be rooted** to accept them.
+Wallet10 has been tested on a Passport rooted with the community AutoRoot tool; rooting is at your own risk.
 
 ## Build
 
