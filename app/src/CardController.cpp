@@ -13,7 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QImage>
+#include <QtGui/QImage>
 #include <QSettings>
 
 #include <bb/ApplicationInfo>
