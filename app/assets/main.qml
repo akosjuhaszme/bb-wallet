@@ -20,6 +20,18 @@ import bb.cascades.pickers 1.0
 NavigationPane {
     id: nav
 
+    Menu.definition: MenuDefinition {
+        actions: [
+            ActionItem {
+                title: qsTr("About")
+                onTriggered: {
+                    var page = aboutPageDefinition.createObject();
+                    nav.push(page);
+                }
+            }
+        ]
+    }
+
     onPopTransitionEnded: {
         if (page.closeCamera)
             page.closeCamera();
@@ -185,6 +197,10 @@ NavigationPane {
             ComponentDefinition {
                 id: scanPageDefinition
                 source: "asset:///ScanPage.qml"
+            },
+            ComponentDefinition {
+                id: aboutPageDefinition
+                source: "asset:///AboutPage.qml"
             },
             ComponentDefinition {
                 id: cardPageDefinition

@@ -28,6 +28,10 @@
         <translation>Kártya hozzáadása</translation>
     </message>
     <message>
+        <source>About</source>
+        <translation>Névjegy</translation>
+    </message>
+    <message>
         <source>Quick barcode</source>
         <translation>Gyors vonalkód</translation>
     </message>
@@ -365,5 +369,15 @@
             <numerusform>%n figyelmeztetés</numerusform>
         </translation>
     </message>
+</context>
+<context>
+    <name>AboutPage</name>
+    <message><source>About</source><translation>Névjegy</translation></message>
+    <message><source>Version %1</source><translation>Verzió: %1</translation></message>
+    <message><source>Open-source loyalty card wallet for BlackBerry 10. Free software under the MIT licence.</source><translation>Nyílt forráskódú hűségkártya-tárca BlackBerry 10-re. Szabad szoftver, MIT licenc alatt.</translation></message>
+    <message><source>Source code on GitHub</source><translation>Forráskód a GitHubon</translation></message>
+    <message><source>Support the project</source><translation>Támogasd a projektet</translation></message>
+    <message><source>If Wallet10 is useful to you, you can support its development on Ko-fi. Scan the code with another phone or open the link.</source><translation>Ha hasznos számodra a Wallet10, a Ko-fin támogathatod a fejlesztését. Olvasd be a kódot egy másik telefonnal, vagy nyisd meg a linket.</translation></message>
+    <message><source>Open Ko-fi</source><translation>Ko-fi megnyitása</translation></message>
 </context>
 </TS>

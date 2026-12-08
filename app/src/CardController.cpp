@@ -14,6 +14,11 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSettings>
+
+#include <bb/ApplicationInfo>
+#include <bb/system/InvokeManager>
+#include <bb/system/InvokeRequest>
+#include <bb/system/InvokeTargetReply>
 #include <vector>
 
 namespace {
@@ -202,6 +207,25 @@ bool CardController::remove(const QVariant &id)
         Q_EMIT cardsChanged();
     }
     return ok;
+}
+
+void CardController::openUrl(const QString &url)
+{
+    if (!url.startsWith("https://"))
+        return;
+    bb::system::InvokeManager manager;
+    bb::system::InvokeRequest request;
+    request.setTarget("sys.browser");
+    request.setAction("bb.action.OPEN");
+    request.setUri(QUrl(url));
+    bb::system::InvokeTargetReply *reply = manager.invoke(request);
+    if (reply)
+        reply->deleteLater();
+}
+
+QString CardController::appVersion() const
+{
+    return bb::ApplicationInfo().version();
 }
 
 bool CardController::undoRemove()

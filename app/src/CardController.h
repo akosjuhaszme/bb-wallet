@@ -47,6 +47,10 @@ public:
     // Re-creates the card removed last (with its points history). Returns false
     // if there is nothing to undo.
     Q_INVOKABLE bool undoRemove();
+    // Opens a web address in the system browser.
+    Q_INVOKABLE void openUrl(const QString &url);
+    // Version from the bar descriptor (e.g. "0.1.0.42").
+    Q_INVOKABLE QString appVersion() const;
     // Counts a use (opening the barcode page) for "most used" sorting.
     Q_INVOKABLE void markUsed(const QVariant &id);
     // Format keys and their labels, in the order shown in the format picker.
