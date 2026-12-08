@@ -23,6 +23,7 @@ These are checked by the build in `.github/scripts/ai-check.sh`, or are known ru
 - Property types in Qt 4.8 QML: `int`, `real`, `double`, `bool`, `string`, `url`, `date`, `color`, `variant`, `alias` or an object type. NO `var`, `int64`, `qint64`, `long`, `float`. Use `variant` for 64-bit ids coming from C++.
 - `Label` has NO `onLinkActivated`. For HTML links use `content.flags: TextContentFlag.ActiveText`; the system opens them itself.
 - `SystemPrompt.inputField.inputMode` takes `SystemUiInputMode`, never `TextFieldInputMode` (that one is only for `TextField.input`). When unsure, leave it out.
+- Setting a property from JavaScript on a page created with `createObject()` (e.g. `page.openedAt = ...`) needs that property DECLARED in the page's QML file (`property variant openedAt: 0`). Otherwise Qt 4.8 throws, the rest of the handler is skipped and the page never opens.
 - No QtQuick elements or features: `Rectangle`, `Text`, `Item`, `MouseArea`, `Row`, `Column`, `Loader`, `anchors.*`, `import QtQuick`.
 - `ImageView`, `Container`, `Label` have NO `onClicked`. Use `gestureHandlers: [ TapHandler { onTapped: { ... } } ]`.
 - Only `Button`, `ActionItem`, `ListView` items (via `onTriggered` on the ListView) etc. have click/trigger signals. Check the API reference before using a signal: https://developer.blackberry.com/native/reference/cascades/ (archived: web.archive.org).
