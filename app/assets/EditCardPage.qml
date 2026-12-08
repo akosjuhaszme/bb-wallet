@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import bb.cascades 1.4
+import bb.cascades.pickers 1.0
 
 Page {
     id: editPage
@@ -111,8 +112,44 @@ Page {
                 id: notesField
                 preferredHeight: ui.du(15)
             }
+
+            Label { text: qsTr("Photos") }
+            Container {
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                Button {
+                    id: frontBtn
+                    text: qsTr("Front")
+                    imageSource: "asset:///images/ic_camera.png"
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    onClicked: { photoPicker.side = "front"; photoPicker.open(); }
+                }
+                Button {
+                    id: backBtn
+                    text: qsTr("Back")
+                    imageSource: "asset:///images/ic_camera.png"
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    onClicked: { photoPicker.side = "back"; photoPicker.open(); }
+                }
+            }
         }
     }
+
+    attachedObjects: [
+        FilePicker {
+            id: photoPicker
+            property string side: ""
+            type: FileType.Picture
+            title: qsTr("Select Photo")
+            onFileSelected: {
+                if (editPage.cardId != 0) {
+                    _cards.setPhoto(editPage.cardId, side, selectedFiles[0]);
+                } else {
+                    // For new cards, we'd need a temp storage or save first. 
+                    // To keep it simple per requirements, we recommend saving the card first.
+                }
+            }
+        }
+    ]
 
     function selectByValue(dropDown, value) {
         for (var i = 0; i < dropDown.count(); ++i) {

@@ -53,6 +53,12 @@ public:
     Q_INVOKABLE QString appVersion() const;
     // Counts a use (opening the barcode page) for "most used" sorting.
     Q_INVOKABLE void markUsed(const QVariant &id);
+
+    // Photos: "front" or "back". Returns the absolute path if it exists, else "".
+    Q_INVOKABLE QString photoPath(const QVariant &id, const QString &side) const;
+    // Copies and scales a photo from a source path (file:// or absolute).
+    Q_INVOKABLE bool setPhoto(const QVariant &id, const QString &side, const QString &sourcePath);
+    Q_INVOKABLE void removePhoto(const QVariant &id, const QString &side);
     // Format keys and their labels, in the order shown in the format picker.
     Q_INVOKABLE QStringList formatKeys() const;
     Q_INVOKABLE QString formatLabel(const QString &key) const;
