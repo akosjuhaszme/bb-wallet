@@ -83,12 +83,17 @@ Page {
         if (!card.format || card.format == "none" || areaWidth <= 0 || areaHeight <= 0) {
             barcodeView.image = null;
             barcodeView.visible = false;
-            return;
+        } else {
+            var image = _barcodes.image(card.format, card.number, areaWidth, areaHeight);
+            barcodeView.image = image;
+            barcodeView.visible = image ? true : false;
+            errorLabel.visible = image ? false : true;
         }
-        var image = _barcodes.image(card.format, card.number, areaWidth, areaHeight);
-        barcodeView.image = image;
-        barcodeView.visible = image ? true : false;
-        errorLabel.visible = image ? false : true;
+
+        var f = _cards.photoPath(cardId, "front");
+        frontThumb.imageSource = f ? "file://" + f : "";
+        var b = _cards.photoPath(cardId, "back");
+        backThumb.imageSource = b ? "file://" + b : "";
     }
 
     onCreationCompleted: {
@@ -165,5 +170,40 @@ Page {
             textStyle.color: Color.DarkGray
             textStyle.textAlign: TextAlign.Center
         }
+
+        Container {
+            topPadding: ui.du(2)
+            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+            horizontalAlignment: HorizontalAlignment.Center
+            
+            ImageView {
+                id: frontThumb
+                preferredWidth: ui.du(20); preferredHeight: ui.du(20)
+                scalingMethod: ScalingMethod.AspectFit
+                visible: imageSource != ""
+                gestureHandlers: [ TapHandler { onTapped: cardPage.showPhoto(frontThumb.imageSource) } ]
+            }
+            ImageView {
+                id: backThumb
+                preferredWidth: ui.du(20); preferredHeight: ui.du(20)
+                scalingMethod: ScalingMethod.AspectFit
+                visible: imageSource != ""
+                gestureHandlers: [ TapHandler { onTapped: cardPage.showPhoto(backThumb.imageSource) } ]
+            }
+        }
     }
+
+    function showPhoto(source) {
+        var page = photoViewPageDefinition.createObject();
+        page.imageSource = source;
+        cardPage.navPane.push(page);
+    }
+
+    attachedObjects: [
+        // ... existing attachedObjects
+        ComponentDefinition {
+            id: photoViewPageDefinition
+            source: "asset:///PhotoViewPage.qml"
+        }
+    ]
 }

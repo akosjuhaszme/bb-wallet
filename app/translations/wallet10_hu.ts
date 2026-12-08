@@ -220,6 +220,22 @@
         <source>Notes (optional)</source>
         <translation>Megjegyzések (nem kötelező)</translation>
     </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fényképek</translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation>Előlap</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Hátlap</translation>
+    </message>
+    <message>
+        <source>Select Photo</source>
+        <translation>Fénykép kiválasztása</translation>
+    </message>
 </context>
 <context>
     <name>PointsHistoryPage</name>
@@ -368,6 +384,17 @@
         <translation>
             <numerusform>%n figyelmeztetés</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>PhotoViewPage</name>
+    <message>
+        <source>Photo</source>
+        <translation>Fénykép</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
     </message>
 </context>
 <context>

@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QSettings>
 
 #include <bb/ApplicationInfo>
@@ -204,6 +205,11 @@ bool CardController::remove(const QVariant &id)
         m_removedWasFavourite = cardId == favouriteCardId();
         if (m_removedWasFavourite)
             QSettings().remove("cards/favourite");
+        
+        // Delete photos associated with this card
+        QFile::remove(QDir::homePath() + QString("/photos/%1-front.jpg").arg(cardId));
+        QFile::remove(QDir::homePath() + QString("/photos/%1-back.jpg").arg(cardId));
+
         Q_EMIT cardsChanged();
     }
     return ok;
@@ -254,6 +260,46 @@ void CardController::markUsed(const QVariant &id)
         return;
     card.useCount += 1;
     m_repository->update(card);
+}
+
+QString CardController::photoPath(const QVariant &id, const QString &side) const
+{
+    const int64_t cardId = toId(id);
+    if (cardId == 0) return QString();
+    const QString path = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(cardId).arg(side);
+    return QFile::exists(path) ? path : QString();
+}
+
+bool CardController::setPhoto(const QVariant &id, const QString &side, const QString &sourcePath)
+{
+    QString local = sourcePath;
+    if (local.startsWith("file://")) local = local.mid(7);
+    
+    QImage img(local);
+    if (img.isNull()) return false;
+
+    if (img.width() > 1440 || img.height() > 1440) {
+        img = img.scaled(1440, 1440, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
+
+    QDir().mkpath(QDir::homePath() + "/photos");
+    const int64_t cardId = toId(id);
+    const QString target = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(cardId).arg(side);
+    
+    if (img.save(target, "JPG", 85)) {
+        Q_EMIT cardsChanged();
+        return true;
+    }
+    return false;
+}
+
+void CardController::removePhoto(const QVariant &id, const QString &side)
+{
+    const QString path = photoPath(id, side);
+    if (!path.isEmpty()) {
+        QFile::remove(path);
+        Q_EMIT cardsChanged();
+    }
 }
 
 QStringList CardController::formatKeys() const
