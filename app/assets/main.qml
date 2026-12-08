@@ -228,10 +228,9 @@ NavigationPane {
             },
             SystemPrompt {
                 id: pointsPrompt
-                property int64 cardId
+                property variant cardId: 0
                 title: qsTr("Points earned or redeemed?")
                 body: qsTr("Enter a number (negative to redeem)")
-                inputField.inputMode: TextFieldInputMode.NumbersAndPunctuation
                 inputField.emptyText: "0"
                 onFinished: {
                     if (result == SystemUiResult.ConfirmButtonSelection && inputFieldTextEntry() != "") {
