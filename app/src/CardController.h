@@ -30,8 +30,15 @@ public:
     // All cards in the current sort order.
     Q_INVOKABLE QVariantList cards() const;
     // "name" (default), "issuer" or "used"; persisted in QSettings.
+    Q_PROPERTY(QString viewMode READ viewMode WRITE setViewMode NOTIFY viewChanged)
+    Q_PROPERTY(int gridColumns READ gridColumns WRITE setGridColumns NOTIFY viewChanged)
+
     Q_INVOKABLE QString sortMode() const;
     Q_INVOKABLE void setSortMode(const QString &mode);
+    Q_INVOKABLE QString viewMode() const;
+    Q_INVOKABLE void setViewMode(const QString &mode);
+    Q_INVOKABLE int gridColumns() const;
+    Q_INVOKABLE void setGridColumns(int columns);
     Q_INVOKABLE qlonglong favouriteCardId() const;
     Q_INVOKABLE QVariantMap favouriteCard() const;
     Q_INVOKABLE int cardCount() const;
@@ -75,6 +82,7 @@ public:
 
 Q_SIGNALS:
     void cardsChanged();
+    void viewChanged();
 
 private:
     wallet::CardRepository *m_repository;

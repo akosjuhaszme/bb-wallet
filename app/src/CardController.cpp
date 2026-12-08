@@ -80,6 +80,37 @@ void CardController::setSortMode(const QString &mode)
     Q_EMIT cardsChanged();
 }
 
+QString CardController::viewMode() const
+{
+    const QString mode = QSettings().value("cards/view", "list").toString();
+    return (mode == "grid") ? mode : QString("list");
+}
+
+void CardController::setViewMode(const QString &mode)
+{
+    const QString normalized = (mode == "grid") ? QString("grid") : QString("list");
+    if (normalized == viewMode())
+        return;
+    QSettings().setValue("cards/view", normalized);
+    Q_EMIT viewChanged();
+}
+
+int CardController::gridColumns() const
+{
+    bool ok = false;
+    const int cols = QSettings().value("cards/gridColumns", 2).toInt(&ok);
+    return (ok && cols >= 2 && cols <= 4) ? cols : 2;
+}
+
+void CardController::setGridColumns(int columns)
+{
+    const int clamped = (columns >= 2 && columns <= 4) ? columns : 2;
+    if (clamped == gridColumns())
+        return;
+    QSettings().setValue("cards/gridColumns", clamped);
+    Q_EMIT viewChanged();
+}
+
 qlonglong CardController::favouriteCardId() const
 {
     const qlonglong id = QSettings().value("cards/favourite", 0).toLongLong();
