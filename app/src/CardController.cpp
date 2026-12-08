@@ -77,7 +77,21 @@ void CardController::setSortMode(const QString &mode)
     if (mode == sortMode())
         return;
     QSettings().setValue("cards/sort", mode);
+    Q_EMIT sortModeChanged(mode);
     Q_EMIT cardsChanged();
+}
+
+bool CardController::promptAfterUse() const
+{
+    return QSettings().value("points/promptAfterUse", false).toBool();
+}
+
+void CardController::setPromptAfterUse(bool enable)
+{
+    if (enable == promptAfterUse())
+        return;
+    QSettings().setValue("points/promptAfterUse", enable);
+    Q_EMIT promptAfterUseChanged(enable);
 }
 
 qlonglong CardController::favouriteCardId() const

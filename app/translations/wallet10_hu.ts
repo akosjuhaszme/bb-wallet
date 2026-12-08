@@ -258,6 +258,30 @@
 <context>
     <name>CardController</name>
     <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Általános</translation>
+    </message>
+    <message>
+        <source>Ask for points after showing a card</source>
+        <translation>Rákérdezés a pontokra kártyamegjelenítés után</translation>
+    </message>
+    <message>
+        <source>Sort order</source>
+        <translation>Rendezési elv</translation>
+    </message>
+    <message>
+        <source>Points earned or redeemed?</source>
+        <translation>Szerzett vagy beváltott pontok?</translation>
+    </message>
+    <message>
+        <source>Enter a number (negative to redeem)</source>
+        <translation>Adj meg egy számot (beváltáshoz negatívat)</translation>
+    </message>
+    <message>
         <source>This card no longer exists.</source>
         <translation>Ez a kártya már nem létezik.</translation>
     </message>
@@ -368,6 +392,41 @@
         <translation>
             <numerusform>%n figyelmeztetés</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Általános</translation>
+    </message>
+    <message>
+        <source>Ask for points after showing a card</source>
+        <translation>Rákérdezés a pontokra kártyamegjelenítés után</translation>
+    </message>
+    <message>
+        <source>Sort cards</source>
+        <translation>Kártyák rendezése</translation>
+    </message>
+    <message>
+        <source>Sort order</source>
+        <translation>Rendezési elv</translation>
+    </message>
+    <message>
+        <source>By name</source>
+        <translation>Név szerint</translation>
+    </message>
+    <message>
+        <source>By issuer</source>
+        <translation>Kibocsátó szerint</translation>
+    </message>
+    <message>
+        <source>Most used first</source>
+        <translation>Leggyakrabban használt elöl</translation>
     </message>
 </context>
 <context>
