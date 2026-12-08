@@ -21,6 +21,12 @@ NavigationPane {
     id: nav
 
     Menu.definition: MenuDefinition {
+        settingsAction: SettingsActionItem {
+            onTriggered: {
+                var page = settingsPageDefinition.createObject();
+                nav.push(page);
+            }
+        }
         actions: [
             ActionItem {
                 title: qsTr("About")
@@ -35,6 +41,15 @@ NavigationPane {
     onPopTransitionEnded: {
         if (page.closeCamera)
             page.closeCamera();
+
+        if (page.cardId && _cards.promptAfterUse) {
+            var now = new Date().getTime();
+            if (page.openedAt && (now - page.openedAt) > 3000) {
+                pointsPrompt.cardId = page.cardId;
+                pointsPrompt.show();
+            }
+        }
+
         page.destroy();
     }
 
@@ -114,6 +129,7 @@ NavigationPane {
                         var page = cardPageDefinition.createObject();
                         page.navPane = nav;
                         page.cardId = data.id;
+                        page.openedAt = new Date().getTime();
                         nav.push(page);
                     }
                 }
@@ -206,6 +222,27 @@ NavigationPane {
                 id: cardPageDefinition
                 source: "asset:///CardPage.qml"
             },
+            ComponentDefinition {
+                id: settingsPageDefinition
+                source: "asset:///SettingsPage.qml"
+            },
+            SystemPrompt {
+                id: pointsPrompt
+                property int64 cardId
+                title: qsTr("Points earned or redeemed?")
+                body: qsTr("Enter a number (negative to redeem)")
+                inputField.inputMode: TextFieldInputMode.NumbersAndPunctuation
+                inputField.emptyText: "0"
+                onFinished: {
+                    if (result == SystemUiResult.ConfirmButtonSelection && inputFieldTextEntry() != "") {
+                        var err = _cards.addPoints(cardId, inputFieldTextEntry(), "");
+                        if (err != "") {
+                            toast.body = err;
+                            toast.show();
+                        }
+                    }
+                }
+            },
             SystemToast {
                 id: toast
             },
@@ -257,6 +294,7 @@ NavigationPane {
         var page = cardPageDefinition.createObject();
         page.navPane = nav;
         page.cardId = id;
+        page.openedAt = new Date().getTime();
         nav.push(page);
     }
 
