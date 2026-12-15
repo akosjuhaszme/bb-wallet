@@ -127,6 +127,17 @@
     </message>
 </context>
 <context>
+    <name>PhotoViewPage</name>
+    <message>
+        <source>Photo</source>
+        <translation>Fotó</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
+    </message>
+</context>
+<context>
     <name>EditCardPage</name>
     <message>
         <source>Add card</source>
@@ -219,6 +230,30 @@
     <message>
         <source>Notes (optional)</source>
         <translation>Megjegyzések (nem kötelező)</translation>
+    </message>
+    <message>
+        <source>Photos (optional)</source>
+        <translation>Fotók (nem kötelező)</translation>
+    </message>
+    <message>
+        <source>Save the card first, then edit it to add photos.</source>
+        <translation>Előbb mentsd a kártyát, utána szerkesztéskor adhatsz hozzá fotót.</translation>
+    </message>
+    <message>
+        <source>Front photo</source>
+        <translation>Előlap fotó</translation>
+    </message>
+    <message>
+        <source>Back photo</source>
+        <translation>Hátlap fotó</translation>
+    </message>
+    <message>
+        <source>Choose a photo</source>
+        <translation>Válassz fotót</translation>
+    </message>
+    <message>
+        <source>Could not read this picture.</source>
+        <translation>Ezt a képet nem sikerült beolvasni.</translation>
     </message>
 </context>
 <context>

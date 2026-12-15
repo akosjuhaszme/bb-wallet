@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QtGui/QImage>
 #include <QSettings>
 
 #include <bb/ApplicationInfo>
@@ -295,6 +296,39 @@ void CardController::markUsed(const QVariant &id)
         return;
     card.useCount += 1;
     m_repository->update(card);
+}
+
+QString CardController::photoPath(const QVariant &id, const QString &side) const
+{
+    const int64_t cardId = toId(id);
+    if (cardId == 0 || (side != "front" && side != "back")) return QString();
+    const QString path = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(qlonglong(cardId)).arg(side);
+    return QFile::exists(path) ? path : QString();
+}
+
+bool CardController::setPhoto(const QVariant &id, const QString &side, const QString &sourcePath)
+{
+    const int64_t cardId = toId(id);
+    if (cardId == 0 || (side != "front" && side != "back")) return false;
+    QString local = sourcePath;
+    if (local.startsWith("file://")) local = local.mid(7);
+    QImage img(local);
+    if (img.isNull()) return false;
+    if (img.width() > 1440 || img.height() > 1440)
+        img = img.scaled(1440, 1440, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QDir().mkpath(QDir::homePath() + "/photos");
+    const QString target = QDir::homePath() + QString("/photos/%1-%2.jpg").arg(qlonglong(cardId)).arg(side);
+    if (!img.save(target, "JPG", 85)) return false;
+    Q_EMIT cardsChanged();
+    return true;
+}
+
+void CardController::removePhoto(const QVariant &id, const QString &side)
+{
+    const QString path = photoPath(id, side);
+    if (path.isEmpty()) return;
+    QFile::remove(path);
+    Q_EMIT cardsChanged();
 }
 
 QStringList CardController::formatKeys() const

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import bb.cascades 1.4
+import bb.cascades.pickers 1.0
 
 Page {
     id: editPage
@@ -111,8 +112,45 @@ Page {
                 id: notesField
                 preferredHeight: ui.du(15)
             }
+            Label { text: qsTr("Photos (optional)") }
+            Label {
+                visible: editPage.cardId == 0
+                text: qsTr("Save the card first, then edit it to add photos.")
+                multiline: true
+                textStyle.base: SystemDefaults.TextStyles.SmallText
+            }
+            Container {
+                visible: editPage.cardId != 0
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                Button {
+                    text: qsTr("Front photo")
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    onClicked: { photoPicker.side = "front"; photoPicker.open(); }
+                }
+                Button {
+                    text: qsTr("Back photo")
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    onClicked: { photoPicker.side = "back"; photoPicker.open(); }
+                }
+            }
         }
     }
+
+    attachedObjects: [
+        FilePicker {
+            id: photoPicker
+            property string side: "front"
+            type: FileType.Picture
+            title: qsTr("Choose a photo")
+            onFileSelected: {
+                if (!_cards.setPhoto(editPage.cardId, side, selectedFiles[0])) {
+                    photoToast.body = qsTr("Could not read this picture.");
+                    photoToast.show();
+                }
+            }
+        },
+        SystemToast { id: photoToast }
+    ]
 
     function selectByValue(dropDown, value) {
         for (var i = 0; i < dropDown.count(); ++i) {
