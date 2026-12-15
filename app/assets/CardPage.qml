@@ -6,6 +6,7 @@ import bb.system 1.2
 Page {
     id: cardPage
     property variant cardId: 0
+    property variant openedAt: 0   // set by main.qml when the page opens (points prompt after 3 s)
     property variant navPane
     property variant card: ({})
     property int areaWidth: 0
