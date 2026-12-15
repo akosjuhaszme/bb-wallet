@@ -20,7 +20,18 @@ Page {
     function reloadCard() {
         card = _cards.card(cardId);
         isFavouriteCard = _cards.isFavourite(cardId);
+        var f = _cards.photoPath(cardId, "front");
+        frontThumb.imageSource = f != "" ? "file://" + f : "";
+        var b = _cards.photoPath(cardId, "back");
+        backThumb.imageSource = b != "" ? "file://" + b : "";
         render();
+    }
+
+    function showPhoto(src) {
+        var page = photoPageDefinition.createObject();
+        page.navPane = cardPage.navPane;
+        page.source = src;
+        cardPage.navPane.push(page);
     }
 
     actions: [
@@ -77,6 +88,10 @@ Page {
         ComponentDefinition {
             id: historyPageDefinition
             source: "asset:///PointsHistoryPage.qml"
+        },
+        ComponentDefinition {
+            id: photoPageDefinition
+            source: "asset:///PhotoViewPage.qml"
         }
     ]
 
@@ -165,6 +180,28 @@ Page {
             multiline: true
             textStyle.color: Color.DarkGray
             textStyle.textAlign: TextAlign.Center
+        }
+        Container {
+            topPadding: ui.du(2)
+            horizontalAlignment: HorizontalAlignment.Center
+            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+            ImageView {
+                id: frontThumb
+                visible: imageSource != ""
+                preferredWidth: ui.du(20)
+                preferredHeight: ui.du(13)
+                rightMargin: ui.du(2)
+                scalingMethod: ScalingMethod.AspectFit
+                gestureHandlers: [ TapHandler { onTapped: cardPage.showPhoto(frontThumb.imageSource) } ]
+            }
+            ImageView {
+                id: backThumb
+                visible: imageSource != ""
+                preferredWidth: ui.du(20)
+                preferredHeight: ui.du(13)
+                scalingMethod: ScalingMethod.AspectFit
+                gestureHandlers: [ TapHandler { onTapped: cardPage.showPhoto(backThumb.imageSource) } ]
+            }
         }
     }
 }
