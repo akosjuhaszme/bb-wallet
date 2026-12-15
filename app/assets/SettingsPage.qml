@@ -67,5 +67,22 @@ Page {
                 _cards.sortMode = selectedValue;
             }
         }
+
+        Divider { }
+        DropDown {
+            title: qsTr("Card view")
+            Option { text: qsTr("List"); value: "list"; selected: _cards.viewMode == "list" }
+            Option { text: qsTr("Grid, 2 columns"); value: "2"; selected: _cards.viewMode == "grid" && _cards.gridColumns == 2 }
+            Option { text: qsTr("Grid, 3 columns"); value: "3"; selected: _cards.viewMode == "grid" && _cards.gridColumns == 3 }
+            Option { text: qsTr("Grid, 4 columns"); value: "4"; selected: _cards.viewMode == "grid" && _cards.gridColumns == 4 }
+            onSelectedValueChanged: {
+                if (selectedValue == "list") {
+                    _cards.viewMode = "list";
+                } else {
+                    _cards.gridColumns = parseInt(selectedValue);
+                    _cards.viewMode = "grid";
+                }
+            }
+        }
     }
 }

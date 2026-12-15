@@ -69,8 +69,71 @@ NavigationPane {
                 dataModel: ArrayDataModel {
                     id: cardModel
                 }
+                layout: _cards.viewMode == "grid" ? gridLayout : listLayout
+                attachedObjects: [
+                    StackListLayout { id: listLayout },
+                    GridListLayout {
+                        id: gridLayout
+                        columnCount: _cards.gridColumns
+                        cellAspectRatio: 1.4
+                        horizontalCellSpacing: ui.du(1)
+                        verticalCellSpacing: ui.du(1)
+                    }
+                ]
+                function itemType(data, indexPath) {
+                    return _cards.viewMode == "grid" ? "tile" : "";
+                }
 
                 listItemComponents: [
+                    ListItemComponent {
+                        type: "tile"
+                        Container {
+                            id: tileRoot
+                            layout: DockLayout {}
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            verticalAlignment: VerticalAlignment.Fill
+                            background: Color.create(ListItemData.colorHex)
+                            leftPadding: ui.du(1.5)
+                            rightPadding: ui.du(1.5)
+                            topPadding: ui.du(1.5)
+                            bottomPadding: ui.du(1.5)
+                            Label {
+                                verticalAlignment: VerticalAlignment.Top
+                                text: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
+                                multiline: true
+                                textStyle.base: SystemDefaults.TextStyles.TitleText
+                                textStyle.fontWeight: FontWeight.Bold
+                                textStyle.color: Color.White
+                            }
+                            Label {
+                                verticalAlignment: VerticalAlignment.Bottom
+                                text: ListItemData.issuer
+                                textStyle.base: SystemDefaults.TextStyles.SmallText
+                                textStyle.color: Color.White
+                            }
+                            contextActions: [
+                                ActionSet {
+                                    title: ListItemData.name
+                                    ActionItem {
+                                        title: qsTr("Edit")
+                                        imageSource: "asset:///images/ic_edit.png"
+                                        onTriggered: tileRoot.ListItem.view.editCard(ListItemData.id)
+                                    }
+                                    ActionItem {
+                                        title: ListItemData.isFavourite ? qsTr("Remove favourite") : qsTr("Set as favourite")
+                                        onTriggered: {
+                                            if (ListItemData.isFavourite) _cards.removeFavourite();
+                                            else _cards.setFavourite(ListItemData.id);
+                                        }
+                                    }
+                                    DeleteActionItem {
+                                        title: qsTr("Delete")
+                                        onTriggered: tileRoot.ListItem.view.confirmDelete(ListItemData.id, ListItemData.name)
+                                    }
+                                }
+                            ]
+                        }
+                    },
                     ListItemComponent {
                         type: ""
                         Container {
@@ -346,6 +409,7 @@ NavigationPane {
 
     onCreationCompleted: {
         _cards.cardsChanged.connect(nav.reload);
+        _cards.viewChanged.connect(nav.reload);
         reload();
     }
 }

@@ -31,10 +31,16 @@ public:
     Q_INVOKABLE QVariantList cards() const;
     // "name" (default), "issuer" or "used"; persisted in QSettings.
     Q_PROPERTY(QString sortMode READ sortMode WRITE setSortMode NOTIFY sortModeChanged)
+    Q_PROPERTY(QString viewMode READ viewMode WRITE setViewMode NOTIFY viewChanged)
+    Q_PROPERTY(int gridColumns READ gridColumns WRITE setGridColumns NOTIFY viewChanged)
     Q_PROPERTY(bool promptAfterUse READ promptAfterUse WRITE setPromptAfterUse NOTIFY promptAfterUseChanged)
 
     Q_INVOKABLE QString sortMode() const;
     Q_INVOKABLE void setSortMode(const QString &mode);
+    Q_INVOKABLE QString viewMode() const;          // "list" (default) or "grid"
+    Q_INVOKABLE void setViewMode(const QString &mode);
+    Q_INVOKABLE int gridColumns() const;           // 2..4, default 2
+    Q_INVOKABLE void setGridColumns(int columns);
 
     Q_INVOKABLE bool promptAfterUse() const;
     Q_INVOKABLE void setPromptAfterUse(bool enable);
@@ -83,6 +89,7 @@ public:
 Q_SIGNALS:
     void cardsChanged();
     void sortModeChanged(QString mode);
+    void viewChanged();
     void promptAfterUseChanged(bool enabled);
 
 private:

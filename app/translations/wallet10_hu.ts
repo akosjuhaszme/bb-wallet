@@ -397,6 +397,26 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>Card view</source>
+        <translation>Kártyák nézete</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Grid, 2 columns</source>
+        <translation>Rács, 2 oszlop</translation>
+    </message>
+    <message>
+        <source>Grid, 3 columns</source>
+        <translation>Rács, 3 oszlop</translation>
+    </message>
+    <message>
+        <source>Grid, 4 columns</source>
+        <translation>Rács, 4 oszlop</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Beállítások</translation>
     </message>
