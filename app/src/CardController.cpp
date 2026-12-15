@@ -81,6 +81,33 @@ void CardController::setSortMode(const QString &mode)
     Q_EMIT cardsChanged();
 }
 
+QString CardController::viewMode() const
+{
+    return QSettings().value("cards/view", "list").toString() == "grid" ? QString("grid") : QString("list");
+}
+
+void CardController::setViewMode(const QString &mode)
+{
+    const QString m = mode == "grid" ? QString("grid") : QString("list");
+    if (m == viewMode()) return;
+    QSettings().setValue("cards/view", m);
+    Q_EMIT viewChanged();
+}
+
+int CardController::gridColumns() const
+{
+    const int c = QSettings().value("cards/gridColumns", 2).toInt();
+    return (c >= 2 && c <= 4) ? c : 2;
+}
+
+void CardController::setGridColumns(int columns)
+{
+    const int c = (columns >= 2 && columns <= 4) ? columns : 2;
+    if (c == gridColumns()) return;
+    QSettings().setValue("cards/gridColumns", c);
+    Q_EMIT viewChanged();
+}
+
 bool CardController::promptAfterUse() const
 {
     return QSettings().value("points/promptAfterUse", false).toBool();
