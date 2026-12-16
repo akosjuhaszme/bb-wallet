@@ -180,6 +180,8 @@ QVariantList CardController::cards() const
     for (size_t i = 0; i < all.size(); ++i) {
         QVariantMap item = toVariant(all[i]);
         item["isFavourite"] = static_cast<qlonglong>(all[i].id) == favouriteId;
+        const QString front = photoPath(QVariant(static_cast<qlonglong>(all[i].id)), "front");
+        item["photo"] = front.isEmpty() ? QString() : QString("file://") + front;
         result.append(item);
     }
     return result;

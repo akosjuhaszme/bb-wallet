@@ -97,6 +97,14 @@ NavigationPane {
                             rightPadding: ui.du(1.5)
                             topPadding: ui.du(1.5)
                             bottomPadding: ui.du(1.5)
+                            ImageView {
+                                visible: ListItemData.photo != ""
+                                imageSource: ListItemData.photo
+                                horizontalAlignment: HorizontalAlignment.Fill
+                                verticalAlignment: VerticalAlignment.Fill
+                                scalingMethod: ScalingMethod.AspectFill
+                                opacity: 0.6
+                            }
                             Label {
                                 verticalAlignment: VerticalAlignment.Top
                                 text: (ListItemData.isFavourite ? "★ " : "") + ListItemData.name
