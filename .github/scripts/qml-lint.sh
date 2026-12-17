@@ -18,5 +18,11 @@ check '\bonLinkActivated\s*:' 'Cascades Label has no onLinkActivated. Use conten
 check '^\s*(MouseArea|Rectangle|Text|Row|Column|Item|Flickable|Repeater|Loader)\s*\{' 'QtQuick element. Cascades uses Container, Label, ImageView, ScrollView, ComponentDefinition.'
 check '\banchors\.' 'Cascades has no anchors. Use layouts (StackLayout, DockLayout) and alignment.'
 check 'inputField\.inputMode\s*:\s*TextFieldInputMode' 'SystemPrompt inputField takes SystemUiInputMode, not TextFieldInputMode.'
+# SystemToast/SystemDialog/SystemPrompt/... live in bb.system: without the import the page cannot be created.
+for f in $files; do
+  if grep -qE '^\s*System(Toast|Dialog|Prompt|ListDialog|CredentialsPrompt|ProgressDialog|ProgressToast)\s*\{' "$f" && ! grep -qE '^\s*import\s+bb\.system\b' "$f"; then
+    echo "ERROR: $f uses a bb.system element (SystemToast, SystemDialog, ...) but does not import bb.system."; fail=1
+  fi
+done
 [ "$fail" -eq 0 ] && echo "ok"
 exit "$fail"

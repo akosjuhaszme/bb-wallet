@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import bb.cascades 1.4
 import bb.cascades.pickers 1.0
+import bb.system 1.2
 
 Page {
     id: editPage
